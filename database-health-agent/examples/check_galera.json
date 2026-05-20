@@ -1,0 +1,16 @@
+{
+  "db_type": "mariadb",
+  "topology": "mariadb_galera",
+  "cluster_name": "PROD-SMS-GALERA",
+  "environment": "production",
+  "expected_node_count": 3,
+  "nodes": [
+    {"host": "10.1.2.300", "role": "galera_node", "node_name": "galera-01"},
+    {"host": "10.1.2.301", "role": "galera_node", "node_name": "galera-02"},
+    {"host": "10.1.2.302", "role": "galera_node", "node_name": "galera-03"}
+  ],
+  "db_credentials": {
+    "username": "monitoring",
+    "password": "xxx"
+  }
+}

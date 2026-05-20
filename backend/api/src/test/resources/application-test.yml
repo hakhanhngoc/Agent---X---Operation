@@ -1,0 +1,29 @@
+# Test profile — overridden by IntegrationTestBase via @DynamicPropertySource
+spring:
+  jpa:
+    properties:
+      hibernate:
+        format_sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+app:
+  jwt:
+    secret: test-only-secret-min-32-chars-required-for-hs256-signing-key
+    access-ttl-minutes: 60
+    refresh-ttl-days: 1
+    issuer: agentx-test
+  password:
+    bcrypt-cost: 4         # faster tests
+  mfa:
+    encryption-key: test-only-32-byte-key-aes-gcm------
+  admin:
+    bootstrap-username: admin
+    bootstrap-email: admin@agentx.local
+    bootstrap-password: TestAdmin@123
+
+logging:
+  level:
+    org.hibernate.SQL: WARN
+    org.testcontainers: INFO

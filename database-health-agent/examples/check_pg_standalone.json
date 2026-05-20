@@ -1,0 +1,20 @@
+{
+  "db_type": "postgresql",
+  "topology": "pg_standalone",
+  "cluster_name": "LOCAL-PG-DEV",
+  "environment": "development",
+  "expected_node_count": 1,
+  "nodes": [
+    {
+      "host": "127.0.0.1",
+      "port": 5433,
+      "database": "agentx",
+      "role": "primary",
+      "node_name": "local-pg-dev"
+    }
+  ],
+  "db_credentials": {
+    "username": "agentx",
+    "password": "agentx_dev_pwd"
+  }
+}

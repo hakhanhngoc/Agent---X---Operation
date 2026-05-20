@@ -1,0 +1,28 @@
+# Dev profile overrides
+spring:
+  jpa:
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    clean-disabled: false   # cho phép flyway:clean ở dev
+  # Dev không có Redis: dùng InMemoryMfaChallengeStore fallback.
+  # Khi pilot deploy có Redis thật, bỏ phần exclude này đi.
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE
+
+# Admin bootstrap (tạo user admin khi DB rỗng)
+app:
+  admin:
+    bootstrap-username: admin
+    bootstrap-email: admin@agentx.local
+    bootstrap-password: ChangeMe@123
+  mfa:
+    encryption-key: dev-only-32-byte-key-aes-gcm-----

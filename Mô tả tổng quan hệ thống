@@ -1,0 +1,115 @@
+Hệ thống quản lý giám sát hạ tầng công nghệ thông tin của các doanh nghiệp. Hệ thống là kết hợp của nhiều hệ thống hiện nay như hệ thống quản lý tài nguyên, hệ thống giám sát và tìm nguyên nhân gốc và đưa ra phương án xử lý sự cố.
+Các tính năng của hệ thống bao gồm:
+
+
+I. Các tính năng (modules) cần xây dựng
+
+1. Quản lý danh mục tài nguyên (Asset Inventory)
+
+Đăng ký, cập nhật, tra cứu, phân loại tài nguyên theo nhóm (server, database, ứng dụng, network, storage...). Hỗ trợ import/export hàng loạt (Excel/CSV), gắn nhãn (tag), tìm kiếm nâng cao theo nhiều tiêu chí.
+
+2. Quản lý quan hệ phụ thuộc (Dependency/Relationship Mapping)
+
+Đây là tính năng cốt lõi của CMDB — thể hiện mối quan hệ giữa các tài nguyên: ứng dụng A chạy trên server B, kết nối tới database C, dùng load balancer D... Khi một thành phần gặp sự cố, có thể xác định ngay những hệ thống nào bị ảnh hưởng (impact analysis).
+
+3. Quản lý vòng đời (Lifecycle Management)
+
+Theo dõi trạng thái tài nguyên qua các giai đoạn: Planned → Procured → In Use → Maintenance → Retired → Disposed. Cảnh báo khi sắp hết hạn bảo hành, hết hạn license, hoặc end-of-life.
+
+4. Quản lý quyền sở hữu & trách nhiệm (Ownership)
+
+Mỗi tài nguyên có người/bộ phận chịu trách nhiệm: technical owner, business owner, vendor liên hệ. Phân quyền xem/sửa theo vai trò (RBAC).
+
+5. Quản lý hợp đồng, license, bảo hành
+
+Theo dõi hợp đồng mua, hợp đồng bảo trì, license phần mềm (số lượng, ngày hết hạn, chi phí). Cảnh báo trước khi hết hạn.
+
+6. Quản lý thay đổi (Change Management)
+
+Lịch sử thay đổi cấu hình của tài nguyên (audit log): ai sửa, sửa gì, khi nào. Liên kết với change request/ticket.
+
+7. Giám sát & tích hợp (Monitoring Integration)
+
+Tích hợp với Zabbix, Prometheus, Grafana, Nagios... để hiển thị tình trạng health (CPU, RAM, disk, uptime) trực tiếp trên trang chi tiết tài nguyên.
+
+8. Khám phá tự động (Auto-discovery)
+
+Quét mạng (SNMP, agent, API cloud — AWS/Azure/GCP) để tự động phát hiện và cập nhật tài nguyên mới, tránh phải nhập tay.
+
+9. Báo cáo & Dashboard
+
+Thống kê theo nhóm tài nguyên, theo phòng ban, chi phí, tỷ lệ sử dụng, tài nguyên sắp hết hạn, capacity planning.
+
+10. Quản lý sự cố & yêu cầu (tùy chọn — ITSM)
+
+Liên kết incident/problem/request với tài nguyên cụ thể. Nếu không tự xây, có thể tích hợp với Jira/ServiceNow.
+
+11. Bảo mật & kiểm toán
+
+Phân quyền theo vai trò (admin, viewer, owner), audit log mọi thao tác, mã hóa thông tin nhạy cảm (mật khẩu, key — nên tích hợp với Vault thay vì lưu trực tiếp).
+
+12. API & Webhook
+
+Cung cấp REST API để các hệ thống khác (CI/CD, monitoring, ITSM) có thể truy vấn và cập nhật.
+
+II. Thông tin cần quản lý theo từng nhóm tài nguyên
+
+1. Server (vật lý & ảo)
+
+Thông tin định danh: tên server (hostname), mã tài sản, FQDN, IP (public/private), MAC address, vị trí (datacenter, rack, U), loại (physical/VM/container host), nhà sản xuất, model, serial number.
+
+Cấu hình phần cứng/ảo hóa: CPU (số core, model), RAM, ổ đĩa (dung lượng, loại — SSD/HDD/NVMe), card mạng, hypervisor (nếu là VM — VMware/Hyper-V/KVM/Proxmox), cluster.
+
+Phần mềm: hệ điều hành (tên, phiên bản, kernel, kiến trúc), patch level, ngày cài đặt.
+
+Vận hành: trạng thái (running/stopped/maintenance), môi trường (Production/Staging/Dev/Test), ngày đưa vào sử dụng, ngày bảo hành, vendor support, người quản trị, ứng dụng đang chạy trên server.
+
+- Khai báo tài nguyên server: Có tính năng CRUD để khai báo các thông tin cần thiết cho quản lý server, paging, import/export excel (import theo batch, lỗi thì rollback toàn bộ)
+
+
+2. Database
+
+Định danh: tên database, instance name, loại (Oracle/MySQL/PostgreSQL/SQL Server/MongoDB/Redis...), phiên bản, edition (Standard/Enterprise).
+
+Hạ tầng: server/cluster host, IP, port, mô hình triển khai (standalone/replication/cluster/HA), storage engine, dung lượng dữ liệu hiện tại, dung lượng tối đa.
+
+Kết nối & bảo mật: connection string mẫu (không kèm mật khẩu), phương thức xác thực, tài khoản admin (lưu trong vault), backup schedule, retention policy, mã hóa (at-rest/in-transit).
+
+Vận hành: môi trường, ứng dụng sử dụng, DBA phụ trách, license, ngày tạo, RPO/RTO, SLA.
+
+- Khai báo tài nguyên database: Có tính năng CRUD để khai báo các thông tin cần thiết cho quản lý database (Oracle, MariaDB, PostgreSQL, SQLite, MySQL, SQL Server), paging, import/export excel (import theo batch, lỗi thì rollback toàn bộ)
+
+3. Ứng dụng (Application)
+
+Định danh: tên ứng dụng, mã, mô tả nghiệp vụ, phiên bản, loại (web/mobile/desktop/microservice/batch job), business criticality (Critical/High/Medium/Low).
+
+Kiến trúc & triển khai: URL truy cập, môi trường, công nghệ/stack (Java/.NET/Node/Python...), framework, repository source code, CI/CD pipeline, server/container đang chạy, database sử dụng, dịch vụ phụ thuộc (queue, cache, API bên ngoài).
+
+Vận hành: trạng thái, ngày go-live, người chịu trách nhiệm kỹ thuật, business owner, phòng ban sử dụng, SLA, số người dùng.
+
+License & chi phí: loại license, số lượng, ngày hết hạn, chi phí.
+- Khai báo tài nguyên ứng dụng: Có tính năng CRUD để khai báo các thông tin cần thiết cho quản lý hệ thống ứng dụng (Web, app, process), paging, import/export excel (import theo batch, lỗi thì rollback toàn bộ)
+
+
+4. Thiết bị mạng (Network Device)
+
+Loại (router/switch/firewall/load balancer/access point), nhà sản xuất, model, serial, firmware version, vị trí, IP quản lý, các port (số lượng, tốc độ), VLAN, cấu hình backup, ngày bảo hành.
+- Khai báo tài nguyên Network Device: Có tính năng CRUD để khai báo các thông tin cần thiết cho quản lý network, paging, import/export excel (import theo batch, lỗi thì rollback toàn bộ)
+
+
+5. Storage
+
+Loại (SAN/NAS/Object storage), nhà sản xuất, dung lượng tổng/đã dùng/còn lại, RAID level, các LUN/volume, server/ứng dụng sử dụng, snapshot/backup policy.
+- Khai báo tài nguyên Storage: Có tính năng CRUD để khai báo các thông tin cần thiết cho quản lý storage, paging, import/export excel (import theo batch, lỗi thì rollback toàn bộ)
+6. Cloud Resources
+
+Cloud provider (AWS/Azure/GCP/...), account/subscription, region, resource type (EC2/RDS/S3/Lambda/...), resource ID, tags, chi phí ước tính/tháng, owner, môi trường.
+
+7. License phần mềm
+
+Tên phần mềm, vendor, loại license (per-user/per-core/subscription/perpetual), số lượng mua, số lượng đã dùng, ngày bắt đầu, ngày hết hạn, chi phí, hợp đồng liên quan, người được cấp.
+
+8. Chứng chỉ SSL/Domain
+
+Tên domain, loại cert, nhà cấp (CA), ngày phát hành, ngày hết hạn, ứng dụng/server sử dụng, nơi lưu trữ private key.
+ 

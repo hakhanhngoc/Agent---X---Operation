@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+    <!--
+        Mỗi suppression CẦN có:
+        - link ticket nội bộ
+        - note giải thích tại sao false-positive hoặc không khai thác được trong context của Agent-X
+        - hạn review (review-by) — nếu để quá hạn coi như invalid và build fail
+    -->
+    <!-- Ví dụ:
+    <suppress>
+        <notes><![CDATA[
+        AGENTX-XXX: CVE-2023-NNNNN — chỉ ảnh hưởng khi mở port JMX; production không expose JMX.
+        review-by: 2026-09-30
+        ]]></notes>
+        <cve>CVE-2023-NNNNN</cve>
+    </suppress>
+    -->
+</suppressions>

@@ -1,0 +1,16 @@
+{
+  "db_type": "postgresql",
+  "topology": "pg_streaming_replication",
+  "cluster_name": "PROD-CRM-PG",
+  "environment": "production",
+  "expected_node_count": 3,
+  "nodes": [
+    {"host": "10.1.2.200", "database": "crm_db", "role": "pg_primary"},
+    {"host": "10.1.2.201", "database": "crm_db", "role": "pg_replica_sync", "node_name": "replica-sync-01"},
+    {"host": "10.1.2.202", "database": "crm_db", "role": "pg_replica_async", "node_name": "replica-async-01"}
+  ],
+  "db_credentials": {
+    "username": "monitoring",
+    "password": "xxx"
+  }
+}

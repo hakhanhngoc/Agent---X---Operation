@@ -1,0 +1,11 @@
+**/target/
+**/*.iml
+**/.idea/
+**/.vscode/
+**/.git/
+**/.mvn/
+**/*.log
+**/logs/
+*.md
+Dockerfile
+.dockerignore

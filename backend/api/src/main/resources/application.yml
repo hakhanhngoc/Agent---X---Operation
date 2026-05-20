@@ -1,0 +1,188 @@
+spring:
+  application:
+    name: agentx-api
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/agentx}
+    username: ${DB_USER:agentx}
+    password: ${DB_PASSWORD:agentx_dev_pwd}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      pool-name: AgentXPool
+
+  jpa:
+    hibernate:
+      ddl-auto: validate   # Flyway sở hữu schema, JPA chỉ validate
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        jdbc:
+          batch_size: 50
+          time_zone: UTC
+        order_inserts: true
+        order_updates: true
+        format_sql: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+    validate-on-migrate: true
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:agentx_dev_pwd}
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 20
+          max-idle: 10
+          min-idle: 2
+
+  messages:
+    basename: messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
+    cache-duration: 1h
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+
+  jackson:
+    time-zone: UTC
+    date-format: yyyy-MM-dd'T'HH:mm:ss.SSS'Z'
+    default-property-inclusion: non_null
+
+  web:
+    locale: vi
+    locale-resolver: accept_header
+
+server:
+  port: ${SERVER_PORT:8080}
+  compression:
+    enabled: true
+    mime-types: application/json,text/html,text/plain,text/css,application/javascript
+  error:
+    include-message: always
+    include-binding-errors: always
+    include-stacktrace: never
+  forward-headers-strategy: framework
+
+# Application-specific config
+app:
+  base-url: ${APP_BASE_URL:http://localhost:8080}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:*,http://127.0.0.1:*}
+    allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+    allowed-headers: "*"
+    allow-credentials: true
+    max-age: 3600
+  jwt:
+    secret: ${JWT_SECRET:dev-only-secret-replace-in-prod-min-32-chars-required-for-hs256}
+    access-ttl-minutes: ${JWT_ACCESS_TTL_MINUTES:15}
+    refresh-ttl-days: ${JWT_REFRESH_TTL_DAYS:7}
+    issuer: ${app.base-url}
+  password:
+    min-length: 10
+    require-uppercase: true
+    require-lowercase: true
+    require-digit: true
+    require-special: true
+    history-count: 5
+    expiry-days: 90
+    bcrypt-cost: 12
+  account:
+    max-failed-login: 5
+    lockout-duration-minutes: 15
+  mfa:
+    issuer: Agent-X
+    required-roles: ADMIN
+  import:
+    max-rows: 10000
+    max-file-size-mb: 10
+  audit:
+    retention-months: 12
+  demo-data:
+    enabled: ${DEMO_DATA_ENABLED:false}
+    servers: ${DEMO_SERVERS:50}
+    databases: ${DEMO_DATABASES:20}
+    applications: ${DEMO_APPLICATIONS:20}
+    network-devices: ${DEMO_NETWORK_DEVICES:10}
+    storage: ${DEMO_STORAGE:8}
+    ssl-certificates: ${DEMO_SSL:12}
+  security:
+    rate-limit:
+      enabled: ${RATE_LIMIT_ENABLED:true}
+      login:
+        capacity: ${RATE_LIMIT_LOGIN_CAPACITY:10}
+        refill-seconds: ${RATE_LIMIT_LOGIN_WINDOW:60}
+      api:
+        capacity: ${RATE_LIMIT_API_CAPACITY:300}
+        refill-seconds: ${RATE_LIMIT_API_WINDOW:60}
+    contact-email: ${SECURITY_CONTACT_EMAIL:security@fpt.com}
+    contact-page: ${SECURITY_CONTACT_PAGE:}
+    expires: ${SECURITY_TXT_EXPIRES:2027-12-31T23:59:59Z}
+  notification:
+    email:
+      enabled: ${NOTIF_EMAIL_ENABLED:false}
+      from: ${NOTIF_EMAIL_FROM:no-reply@agentx.local}
+      default-locale: ${NOTIF_EMAIL_LOCALE:vi}
+    dispatch:
+      poll-ms: ${NOTIF_DISPATCH_POLL_MS:5000}
+      initial-delay-ms: ${NOTIF_DISPATCH_INITIAL_MS:15000}
+    delivery:
+      poll-ms: ${NOTIF_DELIVERY_POLL_MS:10000}
+      initial-delay-ms: ${NOTIF_DELIVERY_INITIAL_MS:20000}
+    expiring:
+      cron: ${NOTIF_EXPIRING_CRON:0 0 2 * * *}
+  monitoring:
+    sync:
+      poll-ms: ${MON_SYNC_POLL_MS:30000}
+      initial-delay-ms: ${MON_SYNC_INITIAL_MS:45000}
+    cache-ttl-seconds: ${MON_CACHE_TTL_SECONDS:30}
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+# SpringDoc OpenAPI
+springdoc:
+  api-docs:
+    path: /api/docs
+  swagger-ui:
+    path: /api/swagger
+    operations-sorter: alpha
+    tags-sorter: alpha
+  show-actuator: false
+
+logging:
+  level:
+    root: INFO
+    vn.fpt.agentx: DEBUG
+    org.springframework.security: INFO
+    org.hibernate.SQL: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] [%X{requestId:-}] %-5level %logger{36} - %msg%n"

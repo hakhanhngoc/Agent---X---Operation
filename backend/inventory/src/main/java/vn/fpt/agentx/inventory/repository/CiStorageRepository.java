@@ -1,0 +1,15 @@
+package vn.fpt.agentx.inventory.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.stereotype.Repository;
+import vn.fpt.agentx.inventory.entity.CiStorage;
+
+import java.util.Optional;
+
+@Repository
+public interface CiStorageRepository
+        extends JpaRepository<CiStorage, Long>, JpaSpecificationExecutor<CiStorage> {
+
+    Optional<CiStorage> findByIdAndDeletedAtIsNull(Long id);
+}
