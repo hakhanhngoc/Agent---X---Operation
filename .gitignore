@@ -111,3 +111,14 @@ backups/
 
 # Local config drift
 *.local.yml
+
+# ─── DB data volumes (NEVER commit live DB data) ─────────────────────
+# Docker compose mount path; contains password hashes, audit logs, secrets.
+.pgdata-agentx/
+.pgdata*/
+pg-data/
+postgres-data/
+mysql-data/
+mariadb-data/
+redis-data/
+*.pgdata/
