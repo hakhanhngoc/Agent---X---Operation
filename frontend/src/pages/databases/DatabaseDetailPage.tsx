@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
 import { useDatabaseDetail, useDeleteDatabase } from "@/hooks/useDatabases";
+import { ServicesUsingCiSection } from "@/components/services/ServicesUsingCiSection";
 
 export function DatabaseDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -65,6 +66,8 @@ export function DatabaseDetailPage() {
           [t("databases.retention_days"), d.retentionDays],
         ]} />
       </div>
+
+      <ServicesUsingCiSection ciId={d.id} />
 
       <Card>
         <CardHeader><CardTitle>{t("servers.section.audit")}</CardTitle></CardHeader>

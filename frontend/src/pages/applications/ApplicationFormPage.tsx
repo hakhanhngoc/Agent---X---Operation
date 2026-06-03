@@ -1,5 +1,5 @@
-import { forwardRef, useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { forwardRef, useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useForm, Controller, type FieldError } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,7 +16,7 @@ import { FormError } from "@/components/forms/FormError";
 import { useApplicationDetail, useCreateApplication, useUpdateApplication } from "@/hooks/useApplications";
 import { applicationFormSchema, type ApplicationFormValues } from "@/lib/validation/application";
 import type { ApiError } from "@/lib/auth/types";
-import type { CiApplicationBase } from "@/types/inventory";
+import type { CiApplicationBase, DiscoveredApp } from "@/types/inventory";
 
 const ENV = ["PROD", "STAGING", "DEV", "TEST"] as const;
 const STATUS = ["PLANNED", "PROCURED", "IN_USE", "MAINTENANCE", "RETIRED", "DISPOSED"] as const;
@@ -29,13 +29,44 @@ const DEFAULTS: ApplicationFormValues = {
   name: "",
   appName: "",
   status: "PLANNED",
+  environment: "PROD",
+  businessCriticality: "CRITICAL",
   tags: [],
 };
+
+// Map discovered app kind → form's appType. WEB → WEB; mọi loại backend/service → MICROSERVICE.
+const KIND_TO_APP_TYPE: Record<string, ApplicationFormValues["appType"]> = {
+  WEB: "WEB",
+  DATABASE: "MICROSERVICE",
+  CACHE: "MICROSERVICE",
+  MESSAGING: "MICROSERVICE",
+  SEARCH: "MICROSERVICE",
+  MIDDLEWARE: "MICROSERVICE",
+  CONTAINER: "MICROSERVICE",
+  MONITORING: "MICROSERVICE",
+  DEVOPS: "MICROSERVICE",
+  OTHER: undefined,
+};
+
+function isEmpty(v: unknown): boolean {
+  if (v === undefined || v === null) return true;
+  if (typeof v === "string" && v.trim() === "") return true;
+  if (typeof v === "number" && Number.isNaN(v)) return true;
+  return false;
+}
+
+/** Payload prefill được truyền qua `navigate(..., { state: { prefillApp, prefillServerLabel } })`
+ *  từ trang InventoryDiscoveryPage khi user bấm "Tạo mới" trên 1 app phát hiện. */
+interface PrefillState {
+  prefillApp?: DiscoveredApp;
+  prefillServerLabel?: string;
+}
 
 export function ApplicationFormPage() {
   const { id } = useParams<{ id?: string }>();
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const toast = useToast();
   const isEdit = !!id;
   const numericId = id ? Number(id) : undefined;
@@ -49,6 +80,8 @@ export function ApplicationFormPage() {
     handleSubmit,
     control,
     reset,
+    getValues,
+    setValue,
     formState: { errors },
   } = useForm<ApplicationFormValues>({
     resolver: zodResolver(applicationFormSchema),
@@ -56,6 +89,31 @@ export function ApplicationFormPage() {
   });
 
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [autoFilled, setAutoFilled] = useState<Set<string>>(new Set());
+  const prefillApplied = useRef(false);
+
+  function clearHighlight(name: string) {
+    setAutoFilled((prev) => {
+      if (!prev.has(name)) return prev;
+      const next = new Set(prev);
+      next.delete(name);
+      return next;
+    });
+  }
+
+  function registerH<K extends keyof ApplicationFormValues>(
+    name: K,
+    opts?: Parameters<typeof register<K>>[1]
+  ) {
+    const reg = register(name, opts);
+    return {
+      ...reg,
+      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+        clearHighlight(name as string);
+        return reg.onChange(e);
+      },
+    };
+  }
 
   useEffect(() => {
     if (existing && isEdit) {
@@ -86,6 +144,19 @@ export function ApplicationFormPage() {
     }
   }, [existing, isEdit, reset]);
 
+  // Prefill từ Discovery page — chỉ chạy 1 lần khi mount form mode create.
+  useEffect(() => {
+    if (isEdit || prefillApplied.current) return;
+    const state = location.state as PrefillState | null;
+    const app = state?.prefillApp;
+    if (!app) return;
+    prefillApplied.current = true;
+    fillFromApp(app, state?.prefillServerLabel ?? "");
+    // Xoá state để refresh không apply lại + tránh giữ lại sau khi navigate khác.
+    navigate(location.pathname, { replace: true, state: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isEdit, location.state]);
+
   const onSubmit = handleSubmit(async (values) => {
     setSubmitError(null);
     try {
@@ -107,8 +178,42 @@ export function ApplicationFormPage() {
     }
   });
 
+  /** Pre-fill form từ 1 app phát hiện. Chỉ ghi vào ô còn trống — không overwrite. */
+  function fillFromApp(app: DiscoveredApp, serverLabel: string) {
+    const filled = new Set(autoFilled);
+    const setIfEmpty = (key: keyof ApplicationFormValues, val: unknown, opts?: { validate?: boolean }) => {
+      if (val === undefined || val === null) return;
+      if (typeof val === "string" && val.trim() === "") return;
+      if (!isEmpty(getValues(key))) return;
+      setValue(key, val as ApplicationFormValues[typeof key], {
+        shouldDirty: true,
+        shouldValidate: opts?.validate ?? false,
+      });
+      filled.add(key as string);
+    };
+
+    setIfEmpty("appName", app.name);
+    setIfEmpty("name", serverLabel
+      ? `${app.name} @ ${serverLabel.split(" (")[0]}`
+      : app.name);
+    setIfEmpty("version", app.version);
+    setIfEmpty("techStack", app.name);
+    setIfEmpty("description", app.description ?? `Phát hiện từ server ${serverLabel}`);
+
+    const appType = KIND_TO_APP_TYPE[app.kind];
+    if (appType) setIfEmpty("appType", appType);
+
+    // Code: APP-<appname>-<service> → uppercase, dashes
+    const codeRaw = `APP-${app.name}-${app.service_name}`;
+    const code = codeRaw.toUpperCase().replace(/[^A-Z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64);
+    setIfEmpty("code", code, { validate: true });
+
+    setAutoFilled(filled);
+    toast.success(t("common.updated"), app.name);
+  }
+
   return (
-    <form onSubmit={onSubmit} className="max-w-4xl space-y-4" noValidate>
+    <form onSubmit={onSubmit} className="w-full space-y-4" noValidate>
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-slate-900">
           {isEdit ? t("applications.edit") : t("applications.create")}
@@ -124,20 +229,20 @@ export function ApplicationFormPage() {
       <Card>
         <CardHeader><CardTitle>{t("servers.section.identity")}</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Field label={t("applications.code")} required error={errors.code}>
-            <Input disabled={isEdit} {...register("code")} />
+          <Field label={t("applications.code")} required error={errors.code} highlighted={autoFilled.has("code")}>
+            <Input disabled={isEdit} {...registerH("code")} />
           </Field>
-          <Field label={t("applications.name")} required error={errors.name}>
-            <Input {...register("name")} />
+          <Field label={t("applications.name")} required error={errors.name} highlighted={autoFilled.has("name")}>
+            <Input {...registerH("name")} />
           </Field>
-          <Field label={t("applications.app_name")} required error={errors.appName}>
-            <Input {...register("appName")} />
+          <Field label={t("applications.app_name")} required error={errors.appName} highlighted={autoFilled.has("appName")}>
+            <Input {...registerH("appName")} />
           </Field>
-          <Field label={t("applications.version")} error={errors.version}>
-            <Input {...register("version")} />
+          <Field label={t("applications.version")} error={errors.version} highlighted={autoFilled.has("version")}>
+            <Input {...registerH("version")} />
           </Field>
-          <Field label={t("servers.description")} className="md:col-span-2" error={errors.description}>
-            <Input {...register("description")} />
+          <Field label={t("servers.description")} className="md:col-span-2" error={errors.description} highlighted={autoFilled.has("description")}>
+            <Input {...registerH("description")} />
           </Field>
         </CardContent>
       </Card>
@@ -145,14 +250,14 @@ export function ApplicationFormPage() {
       <Card>
         <CardHeader><CardTitle>{t("applications.section.tech")}</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Field label={t("applications.app_type")} error={errors.appType}>
-            <SelectInput {...register("appType")} options={[...APP_TYPES]} allowBlank />
+          <Field label={t("applications.app_type")} error={errors.appType} highlighted={autoFilled.has("appType")}>
+            <SelectInput {...registerH("appType")} options={[...APP_TYPES]} allowBlank />
           </Field>
           <Field label="URL" error={errors.url}>
             <Input type="url" {...register("url")} placeholder="https://..." />
           </Field>
-          <Field label={t("applications.tech_stack")} error={errors.techStack}>
-            <Input {...register("techStack")} />
+          <Field label={t("applications.tech_stack")} error={errors.techStack} highlighted={autoFilled.has("techStack")}>
+            <Input {...registerH("techStack")} />
           </Field>
           <Field label={t("applications.framework")} error={errors.framework}>
             <Input {...register("framework")} />
@@ -229,14 +334,40 @@ export function ApplicationFormPage() {
 }
 
 function Field({
-  label, required, children, className, error,
+  label, required, children, className, error, highlighted,
 }: {
-  label: string; required?: boolean; children: React.ReactNode; className?: string; error?: FieldError;
+  label: string;
+  required?: boolean;
+  children: React.ReactNode;
+  className?: string;
+  error?: FieldError;
+  highlighted?: boolean;
 }) {
   return (
     <div className={`space-y-1 ${className ?? ""}`}>
-      <Label>{label}{required && <span className="text-red-600 ml-0.5">*</span>}</Label>
-      {children}
+      <Label className="flex items-center gap-2">
+        <span>
+          {label}
+          {required && <span className="text-red-600 ml-0.5">*</span>}
+        </span>
+        {highlighted && (
+          <span
+            className="inline-flex items-center gap-1 rounded-md bg-emerald-500 px-2 py-0.5 text-xs font-semibold text-white shadow-sm"
+            title="Trường này vừa được tự động lấy từ server"
+          >
+            ⚡ Tự động
+          </span>
+        )}
+      </Label>
+      <div
+        className={
+          highlighted
+            ? "rounded-md ring-2 ring-emerald-400 ring-offset-1 ring-offset-emerald-50 bg-emerald-50 transition-shadow"
+            : ""
+        }
+      >
+        {children}
+      </div>
       <FormError error={error} />
     </div>
   );

@@ -24,7 +24,8 @@
     "back": "Back",
     "confirm": "Confirm",
     "confirm_delete": "Delete {{name}}?",
-    "select": "Select"
+    "select": "Select",
+    "close": "Close"
   },
   "auth": {
     "login": "Login",
@@ -40,6 +41,7 @@
     "group": {
       "overview": "Overview",
       "inventory": "Inventory",
+      "services": "Services",
       "operations": "Operations",
       "integrations": "Integrations",
       "admin": "Administration"
@@ -65,6 +67,9 @@
     "dashboards": "Custom Dashboards",
     "reports": "Reports",
     "discovery": "Auto-discovery",
+    "inventory_discovery": "App Discovery",
+    "services": "Service Inventory",
+    "service_catalog": "Service Catalog",
     "agent_orchestrations": "Agent Orchestrations",
     "discovery_credentials": "Discovery credentials",
     "auth_providers": "SSO / LDAP",
@@ -173,6 +178,20 @@
       "password_overwrite": "SSH password (currently set — enter new value to overwrite)",
       "password_placeholder_keep": "•••••• (keep current — leave blank if no change)",
       "password_placeholder_new": "Enter SSH password"
+    },
+    "probe": {
+      "section_title": "SSH connection & auto-fetch config",
+      "section_hint": "Enter IP + SSH user/password here. Click \"Auto-fetch config\" to have the system SSH in and fill hostname, OS, CPU, RAM, disk, vendor/serial in the sections below (only empty fields will be filled).",
+      "ip_label": "Server IP (private)",
+      "fetch_button": "Auto-fetch config",
+      "fetching": "Connecting…",
+      "fetch_required_ip_user": "Please enter IP and SSH username before clicking.",
+      "fetch_required_secret": "Please enter SSH password (or private key path).",
+      "fetch_success": "Fetched config from {{host}}",
+      "fetch_filled": "Filled {{count}} field(s)",
+      "fetch_nothing_new": "Server returned info but all fields already had values (nothing overwritten).",
+      "fetch_failed": "Failed to fetch config",
+      "warnings_title": "Probe warnings"
     }
   },
   "databases": {
@@ -194,6 +213,18 @@
     "section": {
       "engine": "Engine & Connection",
       "backup": "Backup & DR"
+    },
+    "probe": {
+      "section_title": "DB connection & auto-fetch config",
+      "section_hint": "Enter host + port + monitoring user/password here. Click \"Auto-fetch config\" to connect to the DB and pre-fill version, edition, database name, and topology in the sections below (empty fields only).",
+      "fetch_button": "Auto-fetch config",
+      "fetching": "Connecting…",
+      "fetch_required": "Please enter host, monitoring user and password before clicking.",
+      "fetch_success": "Fetched config from {{host}}",
+      "fetch_filled": "Filled {{count}} fields",
+      "fetch_nothing_new": "DB returned config but all fields already have values (not overwritten).",
+      "fetch_failed": "Failed to fetch config",
+      "warnings_title": "Probe warnings"
     }
   },
   "applications": {
@@ -219,6 +250,41 @@
     "section": {
       "tech": "Technology & Deployment",
       "license": "License & Usage"
+    },
+    "scan": {
+      "section_title": "Scan applications on server",
+      "section_hint": "Pick a server (with SSH configured) and click \"Scan applications\" to list running services (Nginx/MySQL/Redis/Docker...). Click \"Create new\" to pre-fill the form from a discovered app.",
+      "server_label": "Server",
+      "server_placeholder": "— Select server —",
+      "scan_button": "Scan applications",
+      "scanning": "Scanning...",
+      "no_server_selected": "Please select a server first.",
+      "scan_failed": "Scan failed",
+      "scan_empty": "No whitelisted apps detected on this server.",
+      "scan_success": "Detected {{count}} applications",
+      "result_title": "Scan result ({{count}} apps)",
+      "fill_button": "Create new",
+      "fill_hint": "Click to pre-fill the form below with this app (empty fields only).",
+      "version_label": "Version",
+      "kind_label": "Kind",
+      "service_label": "Service",
+      "detail_button": "View detail",
+      "detail_only_docker": "Only Docker containers have details for now. Other app types coming soon."
+    },
+    "docker_detail": {
+      "title": "Docker — full detail",
+      "loading": "Loading Docker info…",
+      "warnings": "Warnings during data collection",
+      "container_not_found": "Container not found",
+      "section": {
+        "system": "1. Docker system info",
+        "container": "2. Container",
+        "images": "3. Images",
+        "networks": "4. Networks",
+        "volumes": "5. Volumes",
+        "security": "6. Security & permissions",
+        "compose": "7. Docker Compose"
+      }
     }
   },
   "network_devices": {
@@ -367,6 +433,105 @@
     "title": "Reports",
     "run_template": "Run template",
     "run_success": "Report completed"
+  },
+  "inventory_discovery": {
+    "title": "Application discovery on server"
+  },
+  "services": {
+    "title": "Service Inventory",
+    "create": "Add Service",
+    "edit": "Edit Service",
+    "filter": {
+      "all_types": "All types",
+      "all_states": "All states"
+    },
+    "table": {
+      "code": "Code",
+      "name": "Name",
+      "type": "Type",
+      "state": "State",
+      "health": "Health",
+      "criticality": "Criticality",
+      "customer": "Customer"
+    },
+    "section": {
+      "identity": "Identity",
+      "customer": "Customer",
+      "classification": "Classification + SLA",
+      "notes": "Notes",
+      "lifecycle": "Lifecycle"
+    },
+    "field": {
+      "code": "Service code",
+      "name": "Service name",
+      "type": "Type (CFS/RFS)",
+      "specification": "Specification (catalog)",
+      "description": "Description",
+      "customer_name": "Customer name",
+      "customer_ref": "Customer ref (CRM)",
+      "criticality": "Criticality",
+      "sla_target": "SLA target (%)",
+      "sla_current": "SLA current (%)",
+      "start_date": "Start date",
+      "end_date": "End date",
+      "tech_owner": "Technical owner",
+      "biz_owner": "Business owner",
+      "tags": "Tags",
+      "notes": "Notes"
+    },
+    "tab": {
+      "overview": "Overview",
+      "cis": "Linked CIs",
+      "tree": "Service tree",
+      "health": "Health + SLA",
+      "history": "State history"
+    },
+    "lifecycle": {
+      "current": "Current state",
+      "next": "Transition to",
+      "terminal": "(terminal state)"
+    },
+    "transition": {
+      "reason_prompt": "Reason for transition?",
+      "confirm": "Transition state?"
+    },
+    "cis": {
+      "link_title": "Link CI to service",
+      "list_title": "CIs used by this service",
+      "pick_ci": "Pick CI",
+      "role": "Role",
+      "link_btn": "Link",
+      "col_code": "CI code",
+      "col_name": "CI name",
+      "col_type": "Type",
+      "col_role": "Role",
+      "confirm_unlink": "Unlink CI {{name}}?",
+      "services_using_ci": "Services using this CI"
+    },
+    "tree": {
+      "title": "Service tree (parent → child)",
+      "add_child": "Add child",
+      "prompt_child_id": "Enter child service ID:",
+      "confirm_remove": "Remove this parent-child relationship?"
+    },
+    "health": {
+      "title": "Aggregate health from linked CIs"
+    },
+    "sla": {
+      "title": "SLA history (daily roll-up)",
+      "empty": "No data yet — SLA roll-up job will be added in phase 10"
+    },
+    "history": {
+      "title": "State transition history"
+    }
+  },
+  "service_specs": {
+    "title": "Service Catalog (Specification)",
+    "create": "Add Specification",
+    "edit": "Edit Specification",
+    "section": {
+      "identity": "Identity"
+    }
   },
   "discovery": {
     "title": "Auto-discovery",

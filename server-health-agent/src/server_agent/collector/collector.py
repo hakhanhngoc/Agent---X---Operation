@@ -28,6 +28,7 @@ from ..models.metrics import (
 from .commands import ALL_COMMANDS
 from .parser import PARSERS
 from .ssh_client import AsyncSSHClient, SSHConnectError
+from .windows import WINDOWS_HEALTH_SCRIPT, parse_windows_metrics
 
 log = structlog.get_logger(__name__)
 
@@ -38,21 +39,44 @@ class ServerCollector:
         self._sem = asyncio.Semaphore(self.max_concurrent)
 
     async def collect_single(self, server: ServerInput) -> RawMetrics:
-        if server.os_type != "linux":
-            return RawMetrics(
-                server_ip=server.ip,
-                hostname=server.hostname,
-                collection_errors=[f"OS {server.os_type} chưa support — Phase 1 chỉ linux"],
-                collected_at=_now_iso(),
-            )
-
         t0 = time.perf_counter()
         errors: list[str] = []
         raw_outputs: dict[str, str] = {}
-        parsed: dict[str, object] = {}
 
         try:
             async with AsyncSSHClient(server) as ssh:
+                # Detect OS qua SSH banner — OpenSSH for Windows trả về
+                # "SSH-2.0-OpenSSH_for_Windows_X.X", Linux chỉ "SSH-2.0-OpenSSH_X.X".
+                banner = ""
+                if ssh._conn is not None:
+                    banner = (ssh._conn.get_extra_info("server_version", "") or "")
+                is_windows = "windows" in banner.lower()
+                log.info(
+                    "collect_os_detect", server_ip=server.ip, banner=banner, is_windows=is_windows,
+                )
+
+                if is_windows:
+                    # Windows: 1 PowerShell script duy nhất, parse block-based.
+                    cr = await ssh.run_command(WINDOWS_HEALTH_SCRIPT, timeout=30)
+                    raw_outputs["windows_health_script"] = cr.stdout
+                    if cr.exit_code not in (0, -1):
+                        errors.append(
+                            f"windows_health: exit={cr.exit_code} stderr={cr.stderr[:200]}"
+                        )
+                    metrics, parse_warnings = parse_windows_metrics(cr.stdout)
+                    errors.extend(parse_warnings)
+                    return RawMetrics(
+                        server_ip=server.ip,
+                        hostname=server.hostname,
+                        metrics=metrics,
+                        raw_outputs=raw_outputs,
+                        collection_errors=errors,
+                        collected_at=_now_iso(),
+                        duration_seconds=round(time.perf_counter() - t0, 3),
+                    )
+
+                # Linux path
+                parsed: dict[str, object] = {}
                 cmds = list(ALL_COMMANDS.values())
                 results = await ssh.run_commands_parallel([c.cmd for c in cmds])
                 for cmd_def, res in zip(cmds, results):

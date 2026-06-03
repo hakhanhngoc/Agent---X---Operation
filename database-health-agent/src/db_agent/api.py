@@ -17,8 +17,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from .agent.graph import DatabaseClusterAgent
+from .connectors.base import DBConnectError
 from .models.input import DatabaseClusterInput
 from .models.output import DatabaseClusterHealthReport
+from .probe import DatabaseProbeInput, DatabaseProbeResult, probe_database
 
 load_dotenv()
 
@@ -119,6 +121,20 @@ async def check(ci: DatabaseClusterInput) -> CheckResponse:
     report = await _agent.check(ci)
     hid = _push(report)
     return CheckResponse(history_id=hid, report=report)
+
+
+@app.post("/probe", response_model=DatabaseProbeResult)
+async def probe(req: DatabaseProbeInput) -> DatabaseProbeResult:
+    """Connect tới DB → lấy version/edition/dbname/topology hint cho button
+    "Lấy cấu hình tự động" trên form khai báo Database CI. Không lưu history,
+    không lưu credential — chạy 1 lần rồi quên.
+    """
+    try:
+        return await probe_database(req)
+    except DBConnectError as e:
+        raise HTTPException(status_code=502, detail=f"db_unreachable: {e}")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"probe_error: {e}")
 
 
 @app.get("/history", response_model=list[HistorySummary])

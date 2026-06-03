@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Agent-X Operation Platform">
+  <!--
+    Logo Agent-X Operation Platform.
+    - Khung bo tròn slate-900 → slate-800: tông corporate/IT-ops, match theme-color #0f172a.
+    - Chữ X stroke emerald-400: vừa là letter mark "X" trong Agent-X, vừa là cross hairs của monitoring grid.
+    - Chấm pulse trên góc phải: agent đang active/monitoring.
+  -->
+  <defs>
+    <linearGradient id="agx-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="64" height="64" rx="14" ry="14" fill="url(#agx-bg)"/>
+
+  <!-- Stylized X (Agent-X letter mark) -->
+  <g stroke="#34d399" stroke-width="9" stroke-linecap="round" fill="none">
+    <line x1="18" y1="18" x2="46" y2="46"/>
+    <line x1="46" y1="18" x2="18" y2="46"/>
+  </g>
+
+  <!-- Agent-active pulse dot, top-right -->
+  <circle cx="50" cy="14" r="6" fill="#34d399"/>
+  <circle cx="50" cy="14" r="2.5" fill="#0f172a"/>
+</svg>

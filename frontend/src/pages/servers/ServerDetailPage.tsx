@@ -12,6 +12,7 @@ import { LifecycleSection } from "@/components/lifecycle/LifecycleSection";
 import { HealthSection } from "@/components/monitoring/HealthSection";
 import { ServerHealthCheckSection } from "@/components/agents/ServerHealthCheckSection";
 import { TicketsSection } from "@/components/itsm/TicketsSection";
+import { ServicesUsingCiSection } from "@/components/services/ServicesUsingCiSection";
 import type { CiStatusCode } from "@/types/lifecycle";
 
 export function ServerDetailPage() {
@@ -121,6 +122,8 @@ export function ServerDetailPage() {
       <ServerHealthCheckSection serverId={server.id} configured={server.healthCheckConfigured} />
 
       <TicketsSection ciId={server.id} ciCode={server.code} ciName={server.name} />
+
+      <ServicesUsingCiSection ciId={server.id} />
 
       <LifecycleSection ciId={server.id} currentStatus={server.status as CiStatusCode} />
 

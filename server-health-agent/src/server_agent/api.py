@@ -25,8 +25,12 @@ from pydantic import BaseModel
 
 from .agent.chat import handle_chat
 from .agent.graph import ServerAgent
+from .collector.ssh_client import SSHConnectError
 from .models.input import ServerInput
 from .models.output import ServerHealthReport
+from .probe import ServerProbeResult, probe_server
+from .app_scan import AppScanResult, scan_apps
+from .docker_inspect import DockerDetailResult, docker_detail
 
 load_dotenv()
 
@@ -125,6 +129,51 @@ async def check(server: ServerInput) -> CheckResponse:
     report = await _agent.check(server)
     history_id = _push_history(report)
     return CheckResponse(history_id=history_id, report=report)
+
+
+@app.post("/probe", response_model=ServerProbeResult)
+async def probe(server: ServerInput) -> ServerProbeResult:
+    """SSH vào server thu thập hostname/OS/CPU/RAM/disk/manufacturer phục vụ
+    button "Lấy cấu hình tự động" trên form khai báo server inventory.
+
+    Không lưu history, không lưu credential — chạy 1 lần rồi quên.
+    """
+    try:
+        return await probe_server(server)
+    except SSHConnectError as e:
+        raise HTTPException(status_code=502, detail=f"ssh_unreachable: {e}")
+
+
+class DockerDetailRequest(ServerInput):
+    """ServerInput + optional container name để inspect 1 container cụ thể."""
+    container: str | None = None
+
+
+@app.post("/docker-detail", response_model=DockerDetailResult)
+async def docker_detail_endpoint(req: DockerDetailRequest) -> DockerDetailResult:
+    """SSH vào server, gom toàn bộ docker system/images/networks/volumes/security +
+    inspect 1 container cụ thể (kèm logs/stats/compose) nếu truyền `container`.
+
+    Phục vụ button "View detail" trên scan result Docker.
+    """
+    try:
+        server = ServerInput(**{k: v for k, v in req.model_dump().items() if k != "container"})
+        return await docker_detail(server, container_name=req.container)
+    except SSHConnectError as e:
+        raise HTTPException(status_code=502, detail=f"ssh_unreachable: {e}")
+
+
+@app.post("/scan-apps", response_model=AppScanResult)
+async def scan_apps_endpoint(server: ServerInput) -> AppScanResult:
+    """SSH vào server, liệt kê các ứng dụng đang chạy (nginx/mysql/redis/docker...).
+
+    Phục vụ form Application CI: user chọn server → quét → list app → "Tạo mới"
+    để pre-fill form. Linux scan systemctl + docker, Windows scan Get-Service.
+    """
+    try:
+        return await scan_apps(server)
+    except SSHConnectError as e:
+        raise HTTPException(status_code=502, detail=f"ssh_unreachable: {e}")
 
 
 @app.get("/history", response_model=list[HistorySummary])

@@ -92,4 +92,29 @@ public class DatabaseHealthCheckClient {
             throw new BusinessException("db.health_check.agent_unreachable");
         }
     }
+
+    /**
+     * Gọi POST {base}/probe — phục vụ button "Lấy cấu hình tự động" trên form
+     * khai báo Database CI. Credential do user nhập trực tiếp (DB chưa tồn tại
+     * trong CMDB).
+     */
+    public JsonNode probe(ObjectNode body) {
+        try {
+            return client().post()
+                    .uri("/probe")
+                    .body(body)
+                    .retrieve()
+                    .body(JsonNode.class);
+        } catch (RestClientResponseException e) {
+            log.warn("db_probe_failed status={} body={}",
+                    e.getStatusCode(), e.getResponseBodyAsString());
+            if (e.getStatusCode().value() == 502) {
+                throw new BusinessException("db.probe.unreachable");
+            }
+            throw new BusinessException("db.probe.agent_error");
+        } catch (ResourceAccessException e) {
+            log.error("db_probe_io_error", e);
+            throw new BusinessException("db.health_check.agent_unreachable");
+        }
+    }
 }

@@ -146,6 +146,55 @@ public class NotificationTemplateService {
                             interpolate("Import job #{{jobId}} failed", p),
                             interpolate("Type: {{resourceType}}\nFile: {{filename}}\nReason: {{errorSummary}}", p));
 
+            // ----- V14 Service Inventory -----
+            case DomainEventTypes.SERVICE_CREATED -> "vi".equals(lang)
+                    ? new Rendered(
+                            interpolate("Service {{code}} đã được tạo", p),
+                            interpolate("Code: {{code}}\nTên: {{name}}\nLoại: {{type}}", p))
+                    : new Rendered(
+                            interpolate("Service {{code}} created", p),
+                            interpolate("Code: {{code}}\nName: {{name}}\nType: {{type}}", p));
+
+            case DomainEventTypes.SERVICE_STATE_CHANGED -> "vi".equals(lang)
+                    ? new Rendered(
+                            interpolate("Service {{code}}: {{from}} → {{to}}", p),
+                            interpolate("Service: {{code}} - {{name}}\nState cũ: {{from}}\nState mới: {{to}}\nForce: {{forced}}", p))
+                    : new Rendered(
+                            interpolate("Service {{code}} state: {{from}} → {{to}}", p),
+                            interpolate("Service: {{code}} - {{name}}\nFrom: {{from}}\nTo: {{to}}\nForced: {{forced}}", p));
+
+            case DomainEventTypes.SERVICE_DEGRADED -> "vi".equals(lang)
+                    ? new Rendered(
+                            interpolate("⚠ Service {{code}} suy giảm chất lượng", p),
+                            interpolate("Service: {{code}} - {{name}}\nKhách hàng: {{customer}}\nTrạng thái: {{from}} → {{to}}", p))
+                    : new Rendered(
+                            interpolate("⚠ Service {{code}} degraded", p),
+                            interpolate("Service: {{code}} - {{name}}\nCustomer: {{customer}}\nHealth: {{from}} → {{to}}", p));
+
+            case DomainEventTypes.SERVICE_OUTAGE -> "vi".equals(lang)
+                    ? new Rendered(
+                            interpolate("🔴 Service {{code}} OUTAGE", p),
+                            interpolate("Service: {{code}} - {{name}}\nKhách hàng: {{customer}}\nTrạng thái: {{from}} → {{to}}\nƯu tiên xử lý.", p))
+                    : new Rendered(
+                            interpolate("🔴 Service {{code}} OUTAGE", p),
+                            interpolate("Service: {{code}} - {{name}}\nCustomer: {{customer}}\nHealth: {{from}} → {{to}}\nUrgent action required.", p));
+
+            case DomainEventTypes.SERVICE_RECOVERED -> "vi".equals(lang)
+                    ? new Rendered(
+                            interpolate("✓ Service {{code}} đã phục hồi", p),
+                            interpolate("Service: {{code}} - {{name}}\nKhách hàng: {{customer}}\nTrạng thái: {{from}} → {{to}}", p))
+                    : new Rendered(
+                            interpolate("✓ Service {{code}} recovered", p),
+                            interpolate("Service: {{code}} - {{name}}\nCustomer: {{customer}}\nHealth: {{from}} → {{to}}", p));
+
+            case DomainEventTypes.SERVICE_SLA_BREACH -> "vi".equals(lang)
+                    ? new Rendered(
+                            interpolate("⚠ Service {{code}} vi phạm SLA", p),
+                            interpolate("Service: {{code}} - {{name}}\nKhách hàng: {{customer}}\nSLA target: {{target}}% | thực tế: {{actual}}%", p))
+                    : new Rendered(
+                            interpolate("⚠ Service {{code}} SLA breach", p),
+                            interpolate("Service: {{code}} - {{name}}\nCustomer: {{customer}}\nSLA target: {{target}}% | actual: {{actual}}%", p));
+
             default -> "vi".equals(lang)
                     ? new Rendered(event.getEventType(),
                             interpolate("Event {{eventType}} - entity {{entityType}}:{{entityId}}",

@@ -21,6 +21,7 @@ import { ApplicationImportPage } from "@/pages/applications/ApplicationImportPag
 import { UserListPage } from "@/pages/users/UserListPage";
 import { UserFormPage } from "@/pages/users/UserFormPage";
 import { DependencyGraphPage } from "@/pages/inventory/DependencyGraphPage";
+import { InventoryDiscoveryPage } from "@/pages/inventory-discovery/InventoryDiscoveryPage";
 import { NetworkDeviceListPage } from "@/pages/networkDevices/NetworkDeviceListPage";
 import { NetworkDeviceDetailPage } from "@/pages/networkDevices/NetworkDeviceDetailPage";
 import { NetworkDeviceFormPage } from "@/pages/networkDevices/NetworkDeviceFormPage";
@@ -72,6 +73,11 @@ import { ItsmConfigFormPage } from "@/pages/itsm/ItsmConfigFormPage";
 import { AgentOrchestrationsPage } from "@/pages/agents/AgentOrchestrationsPage";
 import { ServerAgentPage } from "@/pages/agents/ServerAgentPage";
 import { DatabaseAgentPage } from "@/pages/agents/DatabaseAgentPage";
+import { ServiceListPage } from "@/pages/services/ServiceListPage";
+import { ServiceDetailPage } from "@/pages/services/ServiceDetailPage";
+import { ServiceFormPage } from "@/pages/services/ServiceFormPage";
+import { ServiceSpecificationListPage } from "@/pages/services/ServiceSpecificationListPage";
+import { ServiceSpecificationFormPage } from "@/pages/services/ServiceSpecificationFormPage";
 
 export const router = createBrowserRouter([
   {
@@ -105,6 +111,17 @@ export const router = createBrowserRouter([
           { path: "/inventory/applications/import", element: <ApplicationImportPage /> },
           { path: "/inventory/applications/:id", element: <ApplicationDetailPage /> },
           { path: "/inventory/applications/:id/edit", element: <ApplicationFormPage /> },
+
+          { path: "/inventory/discovery", element: <InventoryDiscoveryPage /> },
+
+          // Service Inventory (TMF638-lite)
+          { path: "/services", element: <ServiceListPage /> },
+          { path: "/services/new", element: <ServiceFormPage /> },
+          { path: "/services/:id", element: <ServiceDetailPage /> },
+          { path: "/services/:id/edit", element: <ServiceFormPage /> },
+          { path: "/service-specifications", element: <ServiceSpecificationListPage /> },
+          { path: "/service-specifications/new", element: <ServiceSpecificationFormPage /> },
+          { path: "/service-specifications/:id/edit", element: <ServiceSpecificationFormPage /> },
 
           { path: "/inventory/network-devices", element: <NetworkDeviceListPage /> },
           { path: "/inventory/network-devices/new", element: <NetworkDeviceFormPage /> },

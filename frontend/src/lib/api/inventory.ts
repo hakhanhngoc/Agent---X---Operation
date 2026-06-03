@@ -1,10 +1,14 @@
 import { apiClient } from "./client";
 import type { PageResponse } from "@/types/page";
 import type {
+  AppScanResult,
   CiServer,
   CiServerCreateRequest,
   CiServerUpdateRequest,
   CiSearchFilter,
+  DockerDetailResult,
+  ServerProbeRequest,
+  ServerProbeResult,
 } from "@/types/inventory";
 import type { ImportResult } from "@/types/import";
 import type { ServerHealthReport } from "@/types/serverAgent";
@@ -80,6 +84,35 @@ export const serverApi = {
       `${BASE}/${id}/health-check`,
       undefined,
       { timeout: 120_000 }
+    );
+    return data;
+  },
+
+  // SSH vào server (chưa lưu trong CMDB) → lấy hostname/OS/CPU/RAM/disk/manufacturer
+  // phục vụ button "Lấy cấu hình tự động" trên form khai báo.
+  probe: async (req: ServerProbeRequest) => {
+    const { data } = await apiClient.post<ServerProbeResult>(`${BASE}/probe`, req, {
+      timeout: 30_000,
+    });
+    return data;
+  },
+
+  // Scan các app đang chạy trên server đã lưu CMDB (systemd / Get-Service).
+  // Phục vụ form Application CI: chọn server → list app → "Tạo mới" pre-fill form.
+  scanApps: async (id: number) => {
+    const { data } = await apiClient.post<AppScanResult>(`${BASE}/${id}/scan-apps`, undefined, {
+      timeout: 60_000,
+    });
+    return data;
+  },
+
+  // View detail cho Docker container — system/images/networks/volumes/security
+  // + 1 container cụ thể (logs/stats/compose). Truyền container=null để chỉ xem system.
+  dockerDetail: async (serverId: number, container?: string) => {
+    const { data } = await apiClient.post<DockerDetailResult>(
+      `${BASE}/${serverId}/scan-apps/docker-detail`,
+      { container: container ?? null },
+      { timeout: 60_000 }
     );
     return data;
   },

@@ -24,7 +24,8 @@
     "back": "Quay lại",
     "confirm": "Xác nhận",
     "confirm_delete": "Xác nhận xóa {{name}}?",
-    "select": "Chọn"
+    "select": "Chọn",
+    "close": "Đóng"
   },
   "auth": {
     "login": "Đăng nhập",
@@ -40,6 +41,7 @@
     "group": {
       "overview": "Tổng quan",
       "inventory": "Tài sản",
+      "services": "Dịch vụ",
       "operations": "Vận hành",
       "integrations": "Tích hợp",
       "admin": "Quản trị"
@@ -65,6 +67,9 @@
     "dashboards": "Dashboard tuỳ biến",
     "reports": "Báo cáo",
     "discovery": "Auto-discovery",
+    "inventory_discovery": "Quét ứng dụng",
+    "services": "Service Inventory",
+    "service_catalog": "Service Catalog",
     "agent_orchestrations": "Agent Orchestrations",
     "discovery_credentials": "Credential discovery",
     "auth_providers": "SSO / LDAP",
@@ -173,6 +178,20 @@
       "password_overwrite": "SSH password (đã có — nhập mới để ghi đè)",
       "password_placeholder_keep": "•••••• (giữ nguyên — bỏ trống nếu không đổi)",
       "password_placeholder_new": "Nhập SSH password"
+    },
+    "probe": {
+      "section_title": "Kết nối SSH & lấy cấu hình tự động",
+      "section_hint": "Nhập IP + SSH user/password ở đây. Bấm \"Lấy cấu hình tự động\" để hệ thống SSH vào server và điền sẵn hostname, OS, CPU, RAM, ổ đĩa, hãng/serial cho các phần bên dưới (chỉ điền những ô còn trống).",
+      "ip_label": "IP server (private)",
+      "fetch_button": "Lấy cấu hình tự động",
+      "fetching": "Đang kết nối…",
+      "fetch_required_ip_user": "Vui lòng nhập IP và SSH username trước khi bấm.",
+      "fetch_required_secret": "Vui lòng nhập SSH password (hoặc đường dẫn private key).",
+      "fetch_success": "Đã lấy cấu hình từ {{host}}",
+      "fetch_filled": "Đã điền {{count}} trường",
+      "fetch_nothing_new": "Server trả về thông tin nhưng tất cả các trường đều đã có giá trị (không ghi đè).",
+      "fetch_failed": "Không lấy được cấu hình",
+      "warnings_title": "Cảnh báo từ probe"
     }
   },
   "databases": {
@@ -194,6 +213,18 @@
     "section": {
       "engine": "Engine & Kết nối",
       "backup": "Backup & DR"
+    },
+    "probe": {
+      "section_title": "Kết nối DB & lấy cấu hình tự động",
+      "section_hint": "Nhập host + port + monitoring user/password ở đây. Bấm \"Lấy cấu hình tự động\" để hệ thống connect vào DB và điền sẵn version, edition, tên DB, topology cho các phần bên dưới (chỉ điền những ô còn trống).",
+      "fetch_button": "Lấy cấu hình tự động",
+      "fetching": "Đang kết nối DB…",
+      "fetch_required": "Vui lòng nhập đủ host, monitoring user và password trước khi bấm.",
+      "fetch_success": "Đã lấy cấu hình từ {{host}}",
+      "fetch_filled": "Đã điền {{count}} trường",
+      "fetch_nothing_new": "DB trả về thông tin nhưng tất cả các trường đều đã có giá trị (không ghi đè).",
+      "fetch_failed": "Không lấy được cấu hình",
+      "warnings_title": "Cảnh báo từ probe"
     }
   },
   "applications": {
@@ -219,6 +250,41 @@
     "section": {
       "tech": "Công nghệ & Triển khai",
       "license": "License & Sử dụng"
+    },
+    "scan": {
+      "section_title": "Quét ứng dụng trên server",
+      "section_hint": "Chọn 1 server đã khai báo (có cấu hình SSH) rồi bấm \"Quét ứng dụng\" để hệ thống liệt kê các dịch vụ đang chạy (Nginx/MySQL/Redis/Docker...). Bấm \"Tạo mới\" để pre-fill form từ 1 app phát hiện được.",
+      "server_label": "Server",
+      "server_placeholder": "— Chọn server —",
+      "scan_button": "Quét ứng dụng",
+      "scanning": "Đang quét...",
+      "no_server_selected": "Vui lòng chọn server trước khi quét.",
+      "scan_failed": "Quét thất bại",
+      "scan_empty": "Không phát hiện app nào trong whitelist trên server này.",
+      "scan_success": "Phát hiện {{count}} ứng dụng",
+      "result_title": "Kết quả quét ({{count}} apps)",
+      "fill_button": "Tạo mới",
+      "fill_hint": "Bấm để pre-fill form bên dưới với app này (chỉ điền ô còn trống).",
+      "version_label": "Version",
+      "kind_label": "Loại",
+      "service_label": "Service",
+      "detail_button": "View detail",
+      "detail_only_docker": "Hiện chỉ Docker container có chi tiết. Apps khác sẽ bổ sung sau."
+    },
+    "docker_detail": {
+      "title": "Docker — chi tiết đầy đủ",
+      "loading": "Đang lấy thông tin Docker…",
+      "warnings": "Cảnh báo trong quá trình lấy thông tin",
+      "container_not_found": "Không tìm thấy container",
+      "section": {
+        "system": "1. Thông tin hệ thống Docker",
+        "container": "2. Container",
+        "images": "3. Images",
+        "networks": "4. Networks",
+        "volumes": "5. Volumes",
+        "security": "6. Security & phân quyền",
+        "compose": "7. Docker Compose"
+      }
     }
   },
   "network_devices": {
@@ -367,6 +433,105 @@
     "title": "Báo cáo",
     "run_template": "Chạy template",
     "run_success": "Đã chạy report"
+  },
+  "inventory_discovery": {
+    "title": "Quét ứng dụng trên server"
+  },
+  "services": {
+    "title": "Service Inventory",
+    "create": "Thêm Service",
+    "edit": "Sửa Service",
+    "filter": {
+      "all_types": "Tất cả loại",
+      "all_states": "Tất cả trạng thái"
+    },
+    "table": {
+      "code": "Mã",
+      "name": "Tên",
+      "type": "Loại",
+      "state": "Trạng thái",
+      "health": "Health",
+      "criticality": "Mức quan trọng",
+      "customer": "Khách hàng"
+    },
+    "section": {
+      "identity": "Thông tin chính",
+      "customer": "Khách hàng",
+      "classification": "Phân loại + SLA",
+      "notes": "Ghi chú",
+      "lifecycle": "Lifecycle"
+    },
+    "field": {
+      "code": "Mã service",
+      "name": "Tên service",
+      "type": "Loại (CFS/RFS)",
+      "specification": "Specification (catalog)",
+      "description": "Mô tả",
+      "customer_name": "Tên khách hàng",
+      "customer_ref": "Mã KH (CRM)",
+      "criticality": "Mức quan trọng",
+      "sla_target": "SLA mục tiêu (%)",
+      "sla_current": "SLA hiện tại (%)",
+      "start_date": "Ngày bắt đầu",
+      "end_date": "Ngày kết thúc",
+      "tech_owner": "Owner kỹ thuật",
+      "biz_owner": "Owner nghiệp vụ",
+      "tags": "Tags",
+      "notes": "Ghi chú"
+    },
+    "tab": {
+      "overview": "Tổng quan",
+      "cis": "CI liên kết",
+      "tree": "Cây service",
+      "health": "Health + SLA",
+      "history": "Lịch sử state"
+    },
+    "lifecycle": {
+      "current": "Trạng thái hiện tại",
+      "next": "Chuyển sang",
+      "terminal": "(không thể chuyển từ trạng thái này)"
+    },
+    "transition": {
+      "reason_prompt": "Lý do chuyển trạng thái?",
+      "confirm": "Chuyển trạng thái?"
+    },
+    "cis": {
+      "link_title": "Liên kết CI với service",
+      "list_title": "CI đang được service này dùng",
+      "pick_ci": "Chọn CI",
+      "role": "Vai trò",
+      "link_btn": "Liên kết",
+      "col_code": "Mã CI",
+      "col_name": "Tên CI",
+      "col_type": "Loại",
+      "col_role": "Vai trò",
+      "confirm_unlink": "Bỏ liên kết CI {{name}}?",
+      "services_using_ci": "Service đang sử dụng CI này"
+    },
+    "tree": {
+      "title": "Cây service (cha → con)",
+      "add_child": "Thêm con",
+      "prompt_child_id": "Nhập ID service con:",
+      "confirm_remove": "Bỏ quan hệ cha-con này?"
+    },
+    "health": {
+      "title": "Aggregate health từ các CI liên kết"
+    },
+    "sla": {
+      "title": "Lịch sử SLA (daily roll-up)",
+      "empty": "Chưa có dữ liệu — SLA roll-up job sẽ thêm ở phase 10"
+    },
+    "history": {
+      "title": "Lịch sử chuyển trạng thái"
+    }
+  },
+  "service_specs": {
+    "title": "Service Catalog (Specification)",
+    "create": "Thêm Specification",
+    "edit": "Sửa Specification",
+    "section": {
+      "identity": "Thông tin chính"
+    }
   },
   "discovery": {
     "title": "Auto-discovery",

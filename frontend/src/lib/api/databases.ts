@@ -1,6 +1,11 @@
 import { apiClient } from "./client";
 import { makeCiApi } from "./inventoryGeneric";
-import type { CiDatabase, CiDatabaseRequest } from "@/types/inventory";
+import type {
+  CiDatabase,
+  CiDatabaseRequest,
+  DatabaseProbeRequest,
+  DatabaseProbeResult,
+} from "@/types/inventory";
 import type { DbCheckResponse } from "@/types/dbAgent";
 
 const BASE = "/inventory/databases";
@@ -16,6 +21,15 @@ export const databaseApi = {
       undefined,
       { timeout: 180_000 }
     );
+    return data;
+  },
+
+  // Connect tới DB (chưa lưu CMDB) → lấy version/edition/topology hint
+  // phục vụ button "Lấy cấu hình tự động" trên form khai báo.
+  probe: async (req: DatabaseProbeRequest) => {
+    const { data } = await apiClient.post<DatabaseProbeResult>(`${BASE}/probe`, req, {
+      timeout: 20_000,
+    });
     return data;
   },
 };

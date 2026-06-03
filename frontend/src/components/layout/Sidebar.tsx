@@ -5,6 +5,7 @@ import {
   LayoutDashboard, Server, Database, AppWindow, Users, History, Network, HardDrive, Cloud,
   ShieldCheck, KeyRound, Router, FileText, Bell, Activity, Ticket, AlertOctagon, BookOpen,
   Workflow, BarChart3, FileBarChart2, Radar, Lock, Shield, UserCog, ChevronRight, Bot,
+  Boxes, Layers,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { cn } from "@/lib/utils";
@@ -50,6 +51,7 @@ const GROUPS: NavGroup[] = [
     id: "inventory",
     titleKey: "nav.group.inventory",
     items: [
+      { to: "/inventory/discovery",          icon: Radar,       key: "nav.inventory_discovery", permission: "ci.read" },
       { to: "/inventory/servers",            icon: Server,      key: "nav.servers",            permission: "ci.read" },
       { to: "/inventory/databases",          icon: Database,    key: "nav.databases",          permission: "ci.read" },
       { to: "/inventory/applications",       icon: AppWindow,   key: "nav.applications",       permission: "ci.read" },
@@ -60,6 +62,14 @@ const GROUPS: NavGroup[] = [
       { to: "/inventory/ssl-certificates",   icon: ShieldCheck, key: "nav.ssl_certificates",   permission: "ci.read" },
       { to: "/inventory/dependency-graph",   icon: Network,     key: "nav.dependency_graph",   permission: "ci.read" },
       { to: "/contracts",                    icon: FileText,    key: "nav.contracts",          permission: "contract.read" },
+    ],
+  },
+  {
+    id: "services",
+    titleKey: "nav.group.services",
+    items: [
+      { to: "/services",               icon: Boxes,  key: "nav.services",          permission: "service.read" },
+      { to: "/service-specifications", icon: Layers, key: "nav.service_catalog",   permission: "service.read" },
     ],
   },
   {
@@ -148,8 +158,8 @@ export function Sidebar() {
   return (
     <aside className="w-60 shrink-0 border-r border-slate-200 bg-white overflow-y-auto">
       <div className="px-6 py-4 border-b border-slate-200">
-        <h1 className="text-lg font-bold text-slate-900">Agent-X</h1>
-        <p className="text-xs text-slate-500">{t("app.title")}</p>
+        <h1 className="text-4xl font-bold text-slate-900 leading-tight">Agent-X</h1>
+        <p className="text-sm text-slate-500">{t("app.title")}</p>
       </div>
       <nav className="p-3 space-y-3">
         {visibleGroups.map((g) => {

@@ -334,3 +334,190 @@ export interface CiCloudResource extends CiCloudResourceBase {
   version: number;
 }
 export type CiCloudResourceRequest = CiCloudResourceBase;
+
+// ---------- Server Probe (button "Lấy cấu hình tự động") ----------
+export interface ServerProbeRequest {
+  ip: string;
+  sshPort?: number;
+  sshUsername: string;
+  sshAuthMethod?: "PASSWORD" | "SSH_KEY";
+  sshPassword?: string;
+  sshKeyPath?: string;
+}
+
+// Field naming khớp với Python pydantic model (snake_case) — không đổi vì BE
+// proxy thuần JSON, snake_case là kết quả của FastAPI serialize trực tiếp.
+export interface ServerProbeResult {
+  hostname?: string;
+  fqdn?: string;
+  os_name?: string;
+  os_version?: string;
+  cpu_cores?: number;
+  ram_gb?: number;
+  disk_total_gb?: number;
+  manufacturer?: string;
+  model?: string;
+  serial_number?: string;
+  mac_address?: string;
+  ip_public?: string;
+  server_type?: "PHYSICAL" | "VM" | "CONTAINER_HOST";
+  warnings?: string[];
+}
+
+// ---------- Database probe (auto-fetch config) ----------
+export interface DatabaseProbeRequest {
+  engine: "POSTGRESQL" | "MYSQL" | "MARIADB" | "ORACLE";
+  host: string;
+  port?: number;
+  database?: string;
+  username: string;
+  password: string;
+  serviceName?: string;   // Oracle only
+  sid?: string;           // Oracle only
+}
+
+// ---------- Server App Scan (cho form Application CI) ----------
+export interface DiscoveredApp {
+  name: string;             // Friendly name: "Nginx", "PostgreSQL", "Docker"
+  kind: string;             // WEB / DATABASE / CACHE / MESSAGING / CONTAINER / MIDDLEWARE / MONITORING / DEVOPS / SEARCH / OTHER
+  service_name: string;     // Raw systemd / Windows service name
+  version?: string;
+  description?: string;
+}
+
+export interface AppScanResult {
+  server_ip: string;
+  os: "linux" | "windows";
+  apps: DiscoveredApp[];
+  warnings?: string[];
+}
+
+// ---------- Docker deep inspect (View detail) ----------
+export interface DockerSystemInfo {
+  daemon_running: boolean;
+  docker_version?: string;
+  api_version?: string;
+  storage_driver?: string;
+  cgroup_driver?: string;
+  kernel_version?: string;
+  operating_system?: string;
+  server_arch?: string;
+  total_containers?: number;
+  running_containers?: number;
+  paused_containers?: number;
+  stopped_containers?: number;
+  images_count?: number;
+  daemon_config_json?: string;
+  df_summary?: { rows?: Array<Record<string, unknown>> } | null;
+}
+
+export interface DockerImageInfo {
+  id: string;
+  repository?: string;
+  tag?: string;
+  size?: string;
+  created?: string;
+  dangling: boolean;
+}
+
+export interface DockerNetworkInfo {
+  id: string;
+  name: string;
+  driver: string;
+  scope: string;
+  subnet?: string;
+  gateway?: string;
+  container_count: number;
+  container_ids: string[];
+}
+
+export interface DockerVolumeInfo {
+  name: string;
+  driver: string;
+  mountpoint?: string;
+}
+
+export interface DockerSecurityInfo {
+  ssh_user?: string;
+  user_groups: string[];
+  in_docker_group: boolean;
+  socket_path: string;
+  socket_perms?: string;
+  rootless: boolean;
+}
+
+export interface DockerPortBinding {
+  container_port: string;
+  host_port?: string;
+  host_ip?: string;
+}
+
+export interface DockerMount {
+  type?: string;
+  source?: string;
+  destination?: string;
+  mode?: string;
+  rw?: boolean;
+}
+
+export interface DockerContainerNetwork {
+  name: string;
+  ip?: string;
+  gateway?: string;
+  mac?: string;
+}
+
+export interface DockerContainerDetail {
+  id: string;
+  name: string;
+  image: string;
+  image_id?: string;
+  status?: string;
+  state?: string;
+  created?: string;
+  started_at?: string;
+  restart_policy?: string;
+  restart_count?: number;
+  ports: DockerPortBinding[];
+  mounts: DockerMount[];
+  networks: DockerContainerNetwork[];
+  env: string[];
+  labels: Record<string, string>;
+  health_status?: string;
+  cpu_limit_nano?: number;
+  mem_limit_bytes?: number;
+  cpu_usage_percent?: number;
+  mem_usage_str?: string;
+  recent_logs: string[];
+}
+
+export interface ComposeInfo {
+  project_name?: string;
+  service?: string;
+  config_files: string[];
+  working_dir?: string;
+}
+
+export interface DockerDetailResult {
+  server_ip: string;
+  system: DockerSystemInfo;
+  images: DockerImageInfo[];
+  networks: DockerNetworkInfo[];
+  volumes: DockerVolumeInfo[];
+  security: DockerSecurityInfo;
+  container?: DockerContainerDetail | null;
+  compose?: ComposeInfo | null;
+  warnings?: string[];
+}
+
+export interface DatabaseProbeResult {
+  engine?: string;
+  engine_version?: string;
+  edition?: string;
+  db_name?: string;
+  instance_name?: string;
+  topology_hint?: string;     // pg_standalone / mysql_master_slave / oracle_dataguard...
+  cluster_role?: string;      // primary / replica / dg_primary / galera_node...
+  db_full_version?: string;
+  warnings?: string[];
+}

@@ -84,4 +84,103 @@ public class ServerHealthCheckClient {
             throw new BusinessException("server.health_check.agent_unreachable");
         }
     }
+
+    /**
+     * Gọi POST {base}/docker-detail — phục vụ button "View detail" trên Docker
+     * container item trong scan result. Trả về 7 section: system / container /
+     * images / networks / volumes / security / compose.
+     *
+     * @param container Container name (lấy từ DiscoveredApp.service_name = "docker:<name>"),
+     *                  có thể null nếu chỉ cần xem system info.
+     */
+    public JsonNode dockerDetail(ServerHealthSshConfig cfg, String container) {
+        ObjectNode body = sshBody(cfg);
+        if (container != null && !container.isBlank()) {
+            body.put("container", container);
+        }
+        try {
+            return client().post()
+                    .uri("/docker-detail")
+                    .body(body)
+                    .retrieve()
+                    .body(JsonNode.class);
+        } catch (RestClientResponseException e) {
+            log.warn("docker_detail_failed status={} body={}",
+                    e.getStatusCode(), e.getResponseBodyAsString());
+            if (e.getStatusCode().value() == 502) {
+                throw new BusinessException("server.probe.ssh_unreachable");
+            }
+            throw new BusinessException("server.health_check.agent_error");
+        } catch (ResourceAccessException e) {
+            log.error("docker_detail_io_error", e);
+            throw new BusinessException("server.health_check.agent_unreachable");
+        }
+    }
+
+    /** Build base body (ip, port, user, auth) — share giữa scanApps/dockerDetail. */
+    private ObjectNode sshBody(ServerHealthSshConfig cfg) {
+        ObjectNode body = objectMapper.createObjectNode();
+        body.put("ip", cfg.ip());
+        body.put("os_type", cfg.osType());
+        body.put("username", cfg.sshUsername());
+        body.put("ssh_port", cfg.sshPort());
+        if (cfg.hostname() != null) body.put("hostname", cfg.hostname());
+        if ("PASSWORD".equals(cfg.sshAuthMethod())) {
+            body.put("password", cfg.sshPassword());
+        } else {
+            body.put("ssh_key_path", cfg.sshKeyPath());
+        }
+        return body;
+    }
+
+    /**
+     * Gọi POST {base}/scan-apps — phục vụ form Application CI: scan server đã có
+     * trong CMDB để list app đang chạy (nginx/mysql/redis/docker...).
+     * Reuse SSH config từ CMDB (tương tự runCheck), KHÔNG nhận credential ở body.
+     */
+    public JsonNode scanApps(ServerHealthSshConfig cfg) {
+        ObjectNode body = sshBody(cfg);
+        try {
+            return client().post()
+                    .uri("/scan-apps")
+                    .body(body)
+                    .retrieve()
+                    .body(JsonNode.class);
+        } catch (RestClientResponseException e) {
+            log.warn("scan_apps_failed status={} body={}",
+                    e.getStatusCode(), e.getResponseBodyAsString());
+            if (e.getStatusCode().value() == 502) {
+                throw new BusinessException("server.probe.ssh_unreachable");
+            }
+            throw new BusinessException("server.health_check.agent_error");
+        } catch (ResourceAccessException e) {
+            log.error("scan_apps_io_error", e);
+            throw new BusinessException("server.health_check.agent_unreachable");
+        }
+    }
+
+    /**
+     * Gọi POST {base}/probe — dùng cho button "Lấy cấu hình tự động" trên form
+     * khai báo Server inventory. Credential KHÔNG đến từ CMDB (server chưa tồn tại),
+     * mà do user gõ trực tiếp ở form.
+     */
+    public JsonNode probe(ObjectNode body) {
+        try {
+            return client().post()
+                    .uri("/probe")
+                    .body(body)
+                    .retrieve()
+                    .body(JsonNode.class);
+        } catch (RestClientResponseException e) {
+            log.warn("probe_failed status={} body={}", e.getStatusCode(), e.getResponseBodyAsString());
+            // 502 từ agent = SSH unreachable; phân biệt với lỗi shape body (422).
+            if (e.getStatusCode().value() == 502) {
+                throw new BusinessException("server.probe.ssh_unreachable");
+            }
+            throw new BusinessException("server.probe.agent_error");
+        } catch (ResourceAccessException e) {
+            log.error("probe_io_error", e);
+            throw new BusinessException("server.health_check.agent_unreachable");
+        }
+    }
 }

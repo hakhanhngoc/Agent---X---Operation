@@ -33,6 +33,14 @@ public final class DomainEventTypes {
     public static final String INCIDENT_RESOLVED      = "INCIDENT_RESOLVED";
     public static final String INCIDENT_CLOSED        = "INCIDENT_CLOSED";
 
+    // V14 — Service Inventory
+    public static final String SERVICE_CREATED         = "SERVICE_CREATED";
+    public static final String SERVICE_STATE_CHANGED   = "SERVICE_STATE_CHANGED";
+    public static final String SERVICE_DEGRADED        = "SERVICE_DEGRADED";
+    public static final String SERVICE_OUTAGE          = "SERVICE_OUTAGE";
+    public static final String SERVICE_RECOVERED       = "SERVICE_RECOVERED";
+    public static final String SERVICE_SLA_BREACH      = "SERVICE_SLA_BREACH";
+
     public static final String[] ALL = {
             CI_STATUS_CHANGED, CI_CREATED, CI_DELETED,
             SSL_EXPIRING, SSL_EXPIRED,
@@ -43,6 +51,8 @@ public final class DomainEventTypes {
             USER_LOCKED,
             CI_HEALTH_DOWN, CI_HEALTH_RECOVERED, MONITORING_SOURCE_FAILED,
             TICKET_CREATED, TICKET_STATUS_CHANGED, TICKET_RESOLVED, TICKET_CLOSED,
-            INCIDENT_OPENED, INCIDENT_STATUS_CHANGED, INCIDENT_RESOLVED, INCIDENT_CLOSED
+            INCIDENT_OPENED, INCIDENT_STATUS_CHANGED, INCIDENT_RESOLVED, INCIDENT_CLOSED,
+            SERVICE_CREATED, SERVICE_STATE_CHANGED,
+            SERVICE_DEGRADED, SERVICE_OUTAGE, SERVICE_RECOVERED, SERVICE_SLA_BREACH
     };
 }

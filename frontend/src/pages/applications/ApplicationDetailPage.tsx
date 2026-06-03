@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
 import { useApplicationDetail, useDeleteApplication } from "@/hooks/useApplications";
+import { ServicesUsingCiSection } from "@/components/services/ServicesUsingCiSection";
 
 export function ApplicationDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -66,6 +67,8 @@ export function ApplicationDetailPage() {
           [t("applications.department"), a.department],
         ]} />
       </div>
+
+      <ServicesUsingCiSection ciId={a.id} />
 
       <Card>
         <CardHeader><CardTitle>{t("servers.section.audit")}</CardTitle></CardHeader>
