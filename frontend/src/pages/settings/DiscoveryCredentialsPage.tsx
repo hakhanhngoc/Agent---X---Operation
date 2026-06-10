@@ -99,8 +99,8 @@ export function DiscoveryCredentialsPage() {
         <table className="w-full text-sm">
           <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
-              <th className="text-left px-3 py-2 font-medium text-slate-700">Tên</th>
-              <th className="text-left px-3 py-2 font-medium text-slate-700">Loại</th>
+              <th className="text-left px-3 py-2 font-medium text-slate-700">{t("credentials.col_name")}</th>
+              <th className="text-left px-3 py-2 font-medium text-slate-700">{t("credentials.col_type")}</th>
               <th className="text-left px-3 py-2 font-medium text-slate-700">Username</th>
               <th className="text-left px-3 py-2 font-medium text-slate-700">Scope</th>
               <th className="text-center px-3 py-2 font-medium text-slate-700">Enabled</th>
@@ -130,7 +130,7 @@ export function DiscoveryCredentialsPage() {
               </tr>
             ))}
             {creds.length === 0 && (
-              <tr><td colSpan={6} className="text-center text-sm text-slate-400 py-6">Chưa có credential nào</td></tr>
+              <tr><td colSpan={6} className="text-center text-sm text-slate-400 py-6">{t("credentials.no_credential")}</td></tr>
             )}
           </tbody>
         </table>
@@ -149,11 +149,11 @@ export function DiscoveryCredentialsPage() {
             </div>
 
             <form onSubmit={onSubmit} className="space-y-3">
-              <Field label="Tên" required>
+              <Field label={t("credentials.name_label")} required>
                 <Input value={name} onChange={(e) => setName(e.target.value)} />
               </Field>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Loại" required>
+                <Field label={t("credentials.type_label")} required>
                   <SelectInput
                     value={credType}
                     onChange={(e) => setCredType(e.target.value as CredentialType)}
@@ -164,12 +164,12 @@ export function DiscoveryCredentialsPage() {
                   <Input value={username} onChange={(e) => setUsername(e.target.value)} />
                 </Field>
               </div>
-              <Field label={editing === "new" ? "Secret" : "Secret (để trống = giữ nguyên)"}>
+              <Field label={editing === "new" ? t("credentials.secret_label") : t("credentials.secret_label_edit")}>
                 <Input
                   type="password"
                   value={secret}
                   onChange={(e) => setSecret(e.target.value)}
-                  placeholder={editing !== "new" && (editing as DiscoveryCredential).hasSecret ? "•••••••• (đã có)" : ""}
+                  placeholder={editing !== "new" && (editing as DiscoveryCredential).hasSecret ? t("credentials.secret_placeholder_kept") : ""}
                 />
               </Field>
               <div className="grid grid-cols-2 gap-3">

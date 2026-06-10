@@ -102,7 +102,7 @@ export function StorageFormPage() {
   return (
     <form onSubmit={onSubmit} className="max-w-4xl space-y-4" noValidate>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-900">{isEdit ? "Sửa storage" : "Tạo storage"}</h1>
+        <h1 className="text-2xl font-bold text-slate-900">{isEdit ? t("storage.edit_btn") : t("storage.create_btn")}</h1>
         <div className="flex gap-2">
           <Button type="button" variant="outline" onClick={() => navigate(-1)}>{t("common.cancel")}</Button>
           <Button type="submit" disabled={create.isPending || update.isPending}>{t("common.save")}</Button>
@@ -112,18 +112,18 @@ export function StorageFormPage() {
       {submitError && <Alert variant="destructive">{submitError}</Alert>}
 
       <Card>
-        <CardHeader><CardTitle>Định danh</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{t("common.section.identity")}</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label="Code" required error={errors.code}><Input disabled={isEdit} {...register("code")} /></Field>
-          <Field label="Tên" required error={errors.name}><Input {...register("name")} /></Field>
-          <Field label="Mô tả" className="md:col-span-2" error={errors.description}><Input {...register("description")} /></Field>
+          <Field label={t("common.field.name")} required error={errors.name}><Input {...register("name")} /></Field>
+          <Field label={t("common.field.description")} className="md:col-span-2" error={errors.description}><Input {...register("description")} /></Field>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Thông tin lưu trữ</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{t("storage.section.info")}</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Field label="Loại" required error={errors.storageType}>
+          <Field label={t("common.field.type")} required error={errors.storageType}>
             <SelectInput {...register("storageType")} options={STORAGE_TYPES} />
           </Field>
           <Field label="Vendor" error={errors.vendor}><Input {...register("vendor")} /></Field>
@@ -144,7 +144,7 @@ export function StorageFormPage() {
             <Input type="number" min={1} {...register("throughputMbps", { valueAsNumber: true })} />
           </Field>
           <Field label="Mgmt URL" error={errors.mgmtUrl}><Input {...register("mgmtUrl")} /></Field>
-          <Field label="Vị trí" error={errors.location}><Input {...register("location")} /></Field>
+          <Field label={t("common.field.location")} error={errors.location}><Input {...register("location")} /></Field>
           <Field label="Install date" error={errors.installDate}>
             <Input type="date" {...register("installDate")} />
           </Field>
@@ -152,11 +152,11 @@ export function StorageFormPage() {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Phân loại</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{t("common.section.classification")}</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Field label="Trạng thái"><SelectInput {...register("status")} options={STATUS_OPTIONS} /></Field>
-          <Field label="Môi trường"><SelectInput {...register("environment")} options={ENV_OPTIONS} allowBlank /></Field>
-          <Field label="Mức quan trọng"><SelectInput {...register("businessCriticality")} options={CRIT_OPTIONS} allowBlank /></Field>
+          <Field label={t("common.field.status")}><SelectInput {...register("status")} options={STATUS_OPTIONS} /></Field>
+          <Field label={t("common.field.environment")}><SelectInput {...register("environment")} options={ENV_OPTIONS} allowBlank /></Field>
+          <Field label={t("common.field.criticality")}><SelectInput {...register("businessCriticality")} options={CRIT_OPTIONS} allowBlank /></Field>
           <Field label="Tech owner">
             <Controller control={control} name="technicalOwnerId"
               render={({ field }) => <UserSelect value={field.value} onChange={field.onChange} />} />

@@ -1,5 +1,6 @@
 package vn.fpt.agentx.inventory.dto.application;
 
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
@@ -44,5 +45,17 @@ public record CiApplicationRequest(
         @Positive Integer licenseCount,
         LocalDate licenseExpiryDate,
         BigDecimal licenseCost,
-        String department
+        String department,
+
+        // ── Deployment identity (V15 + V16) ── phục vụ Inventory Discovery match
+        // container_name chỉ set với Docker container (kind=CONTAINER khi discovery scan)
+        @Size(max = 255) String host,
+        @Positive @Max(65535) Integer port,
+        @Size(max = 1024) String installPath,
+        @Size(max = 255) String containerName,
+
+        // ── Health check config (V17) ── Application Agent probe
+        @Pattern(regexp = "GENERIC_HTTP|SPRING_BOOT_ACTUATOR|NODE_HEALTH_JSON|NGINX_STATUS|WEB_PAGE_ASSERT|REST_API_MULTI|TOMCAT_MANAGER|PROMETHEUS_METRICS")
+        String healthCheckProfile,
+        Map<String, Object> healthCheckConfig
 ) {}

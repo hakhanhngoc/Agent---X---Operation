@@ -111,10 +111,10 @@ export function ItsmConfigFormPage() {
           <Field label="Code" required>
             <Input value={code} onChange={(e) => setCode(e.target.value)} disabled={isEdit} />
           </Field>
-          <Field label="Tên" required>
+          <Field label={t("common.field.name")} required>
             <Input value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
-          <Field label="Hệ thống" required>
+          <Field label={t("itsm.col_system")} required>
             <SelectInput value={system} onChange={(e) => setSystem(e.target.value as ItsmSystem)} options={SYSTEMS as unknown as readonly string[]} />
           </Field>
           <Field label="Base URL" required>
@@ -133,18 +133,18 @@ export function ItsmConfigFormPage() {
             <Input value={username} onChange={(e) => setUsername(e.target.value)}
                    placeholder={system === "JIRA" ? "atlassian@email.com" : "admin"} />
           </Field>
-          <Field label={`API token ${existing?.hasAuthToken ? "(đã có — trống = giữ nguyên)" : ""}`} className="col-span-2">
+          <Field label={`API token ${existing?.hasAuthToken ? t("itsm.has_secret_hint") : ""}`} className="col-span-2">
             <Input type="password" value={authToken} onChange={(e) => setAuthToken(e.target.value)}
                    placeholder={system === "JIRA" ? "Jira API token" : "(optional)"} />
           </Field>
           {system === "SERVICENOW" && (
-            <Field label={`Password ${existing?.hasPassword ? "(đã có)" : ""}`} className="col-span-2">
+            <Field label={`Password ${existing?.hasPassword ? t("itsm.has_secret_short") : ""}`} className="col-span-2">
               <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
             </Field>
           )}
-          <Field label={`Webhook secret ${existing?.hasWebhookSecret ? "(đã có)" : ""}`} className="col-span-2">
+          <Field label={`Webhook secret ${existing?.hasWebhookSecret ? t("itsm.has_secret_short") : ""}`} className="col-span-2">
             <Input type="password" value={webhookSecret} onChange={(e) => setWebhookSecret(e.target.value)}
-                   placeholder="HMAC-SHA256 secret để verify inbound webhook" />
+                   placeholder={t("itsm.webhook_secret_placeholder")} />
           </Field>
           <Field label="Enabled" className="col-span-2">
             <label className="flex items-center gap-2 text-sm">

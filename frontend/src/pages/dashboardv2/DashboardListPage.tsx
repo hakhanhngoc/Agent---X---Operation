@@ -74,7 +74,7 @@ export function DashboardListPage() {
 
       {dashboards.length === 0 && (
         <div className="text-sm text-slate-500 py-12 text-center border border-dashed rounded-md">
-          Chưa có dashboard nào. Bấm "Tạo" để bắt đầu.
+          {t("dashboards.no_dashboard")}
         </div>
       )}
     </div>

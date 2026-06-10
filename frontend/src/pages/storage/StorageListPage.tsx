@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Plus, Search as SearchIcon, Trash2, Upload, Download } from "lucide-react";
@@ -43,6 +43,16 @@ export function StorageListPage() {
     setPage(0);
   };
 
+  // Live-search: tự update filter sau 350ms khi user dừng gõ.
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setFilter((f) => ({ ...f, q: q || undefined }));
+      setPage(0);
+    }, 350);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
+
   const onExport = async () => {
     const blob = await storageApi.exportFile(filter, i18n.language as "vi" | "en");
     downloadBlob(blob, `storage-${new Date().toISOString().slice(0, 10)}.xlsx`);
@@ -59,13 +69,13 @@ export function StorageListPage() {
   };
 
   const columns: Column<CiStorage>[] = [
-    { key: "code", header: "Code", cell: (s) => <span className="font-medium">{s.code}</span>, width: "10rem" },
-    { key: "name", header: "Tên", cell: (s) => s.name },
-    { key: "type", header: "Loại", cell: (s) => s.storageType, width: "8rem" },
+    { key: "code", header: t("servers.code"), cell: (s) => <span className="font-medium">{s.code}</span>, width: "10rem" },
+    { key: "name", header: t("common.field.name"), cell: (s) => s.name },
+    { key: "type", header: t("common.field.type"), cell: (s) => s.storageType, width: "8rem" },
     { key: "vendor", header: "Vendor", cell: (s) => s.vendor ?? "—", width: "10rem" },
-    { key: "capacity", header: "Dung lượng (TB)", cell: (s) => s.capacityTb ?? "—", width: "10rem" },
+    { key: "capacity", header: t("storage.col_capacity_tb"), cell: (s) => s.capacityTb ?? "—", width: "10rem" },
     {
-      key: "usage", header: "Sử dụng", width: "10rem",
+      key: "usage", header: t("storage.col_usage"), width: "10rem",
       cell: (s) => {
         const p = usagePct(s.usedTb, s.capacityTb);
         if (p == null) return "—";
@@ -102,7 +112,7 @@ export function StorageListPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-900">Hệ thống lưu trữ</h1>
+        <h1 className="text-2xl font-bold text-slate-900">{t("storage.title")}</h1>
         <div className="flex gap-2">
           <Can permission="ci.import">
             <Button variant="outline" onClick={() => navigate("/inventory/storage/import")}>
@@ -125,7 +135,7 @@ export function StorageListPage() {
       <form onSubmit={onSearch} className="flex gap-2">
         <div className="relative flex-1 max-w-md">
           <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm theo code, name..." className="pl-9" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("storage.search_placeholder")} className="pl-9" />
         </div>
         <Button type="submit" variant="outline">{t("common.search")}</Button>
       </form>

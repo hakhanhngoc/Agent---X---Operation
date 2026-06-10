@@ -12,7 +12,7 @@ export function RunbookDetailPage() {
   const navigate = useNavigate();
   const { data: r, isLoading, error } = useRunbookDetail(id ? Number(id) : undefined);
 
-  if (isLoading) return <div className="text-sm text-slate-500">Đang tải…</div>;
+  if (isLoading) return <div className="text-sm text-slate-500">{t("common.loading")}</div>;
   if (error) return <Alert variant="destructive">{String(error)}</Alert>;
   if (!r) return null;
 
@@ -37,7 +37,7 @@ export function RunbookDetailPage() {
       <div className="flex flex-wrap gap-2 items-center text-sm">
         {r.appliesToResourceType && (
           <span className="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 text-slate-700">
-            Áp dụng: {r.appliesToResourceType}
+            {t("runbooks.applies_to_label")} {r.appliesToResourceType}
           </span>
         )}
         {r.tags.map((tag) => (

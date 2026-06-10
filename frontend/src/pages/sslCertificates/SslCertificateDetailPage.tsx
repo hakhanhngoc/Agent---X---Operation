@@ -35,12 +35,12 @@ export function SslCertificateDetailPage() {
   const expiryStatus = (() => {
     if (d.daysUntilExpiry == null) return null;
     if (d.daysUntilExpiry < 0)
-      return { label: `Đã hết hạn ${Math.abs(d.daysUntilExpiry)} ngày`, color: "bg-red-100 text-red-700", icon: <AlertTriangle className="h-4 w-4" /> };
+      return { label: t("ssl_certificates.expired_days_ago", { days: Math.abs(d.daysUntilExpiry) }), color: "bg-red-100 text-red-700", icon: <AlertTriangle className="h-4 w-4" /> };
     if (d.daysUntilExpiry <= 30)
-      return { label: `Còn ${d.daysUntilExpiry} ngày`, color: "bg-amber-100 text-amber-800", icon: <AlertTriangle className="h-4 w-4" /> };
+      return { label: t("ssl_certificates.expires_in_days", { days: d.daysUntilExpiry }), color: "bg-amber-100 text-amber-800", icon: <AlertTriangle className="h-4 w-4" /> };
     if (d.daysUntilExpiry <= 60)
-      return { label: `Còn ${d.daysUntilExpiry} ngày`, color: "bg-yellow-100 text-yellow-800", icon: <AlertTriangle className="h-4 w-4" /> };
-    return { label: `Còn ${d.daysUntilExpiry} ngày`, color: "bg-emerald-100 text-emerald-700", icon: <ShieldCheck className="h-4 w-4" /> };
+      return { label: t("ssl_certificates.expires_in_days", { days: d.daysUntilExpiry }), color: "bg-yellow-100 text-yellow-800", icon: <AlertTriangle className="h-4 w-4" /> };
+    return { label: t("ssl_certificates.expires_in_days", { days: d.daysUntilExpiry }), color: "bg-emerald-100 text-emerald-700", icon: <ShieldCheck className="h-4 w-4" /> };
   })();
 
   return (
@@ -73,17 +73,17 @@ export function SslCertificateDetailPage() {
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <DetailSection title="Thông tin chứng chỉ" fields={[
+        <DetailSection title={t("ssl_certificates.section.cert_info")} fields={[
           ["Common Name", d.commonName],
           ["SAN", d.san],
           ["SAN count", d.sanCount],
           ["Issuer", d.issuer],
           ["Serial number", d.serialNumber],
         ]} />
-        <DetailSection title="Thời hạn" fields={[
+        <DetailSection title={t("ssl_certificates.section.validity")} fields={[
           ["Valid from", d.validFrom],
           ["Valid to", d.validTo],
-          ["Auto-renew", d.autoRenew ? "Có" : "Không"],
+          ["Auto-renew", d.autoRenew ? t("common.yes") : t("common.no")],
           ["Renewal provider", d.renewalProvider],
         ]} />
         <DetailSection title="Crypto" fields={[
@@ -92,10 +92,10 @@ export function SslCertificateDetailPage() {
           ["Signature algorithm", d.signatureAlgorithm],
           ["Fingerprint SHA-256", d.fingerprintSha256],
         ]} />
-        <DetailSection title="Phân loại" fields={[
-          ["Trạng thái", d.status],
-          ["Môi trường", d.environment],
-          ["Mức quan trọng", d.businessCriticality],
+        <DetailSection title={t("common.section.classification")} fields={[
+          [t("common.field.status"), d.status],
+          [t("common.field.environment"), d.environment],
+          [t("common.field.criticality"), d.businessCriticality],
           ["Cert chain URL", d.certChainUrl],
           ["Tags", d.tags?.join(", ") ?? "—"],
         ]} />
@@ -104,10 +104,10 @@ export function SslCertificateDetailPage() {
       <Card>
         <CardHeader><CardTitle className="text-base">Audit</CardTitle></CardHeader>
         <CardContent className="text-sm space-y-1">
-          <div>Tạo lúc: <code>{d.createdAt}</code></div>
-          <div>Cập nhật lúc: <code>{d.updatedAt}</code></div>
+          <div>{t("common.created_at")}: <code>{d.createdAt}</code></div>
+          <div>{t("common.updated_at")}: <code>{d.updatedAt}</code></div>
           <Link to={`/audit?entityType=ci_ssl_certificate&entityId=${d.id}`} className="text-slate-900 underline mt-2 inline-block">
-            Xem lịch sử
+            {t("common.view_history")}
           </Link>
         </CardContent>
       </Card>

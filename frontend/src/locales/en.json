@@ -25,7 +25,24 @@
     "confirm": "Confirm",
     "confirm_delete": "Delete {{name}}?",
     "select": "Select",
-    "close": "Close"
+    "close": "Close",
+    "created_at": "Created at",
+    "updated_at": "Updated at",
+    "view_history": "View history",
+    "field": {
+      "name": "Name",
+      "description": "Description",
+      "type": "Type",
+      "status": "Status",
+      "environment": "Environment",
+      "criticality": "Criticality",
+      "location": "Location",
+      "product": "Product"
+    },
+    "section": {
+      "identity": "Identity",
+      "classification": "Classification"
+    }
   },
   "auth": {
     "login": "Login",
@@ -35,7 +52,9 @@
     "password": "Password",
     "mfa_code": "MFA Code",
     "mfa_subtitle": "Enter the code from your authenticator app",
-    "verify": "Verify"
+    "verify": "Verify",
+    "show_password": "Show password",
+    "hide_password": "Hide password"
   },
   "nav": {
     "group": {
@@ -214,6 +233,8 @@
       "engine": "Engine & Connection",
       "backup": "Backup & DR"
     },
+    "password_placeholder_kept": "•••••• (kept — leave empty to keep current)",
+    "cluster_name_label": "Cluster name (group multiple CIs into one cluster)",
     "probe": {
       "section_title": "DB connection & auto-fetch config",
       "section_hint": "Enter host + port + monitoring user/password here. Click \"Auto-fetch config\" to connect to the DB and pre-fill version, edition, database name, and topology in the sections below (empty fields only).",
@@ -251,6 +272,28 @@
       "tech": "Technology & Deployment",
       "license": "License & Usage"
     },
+    "deployment": {
+      "title": "Deployment identity",
+      "hint": "These 3 fields are used to match discovery scan results (IP + port + install path). All 3 must match for an app to be considered \"already in CMDB\".",
+      "host_label": "Host (IP / hostname)",
+      "host_placeholder": "e.g. 127.0.0.1",
+      "port_label": "Port",
+      "port_placeholder": "e.g. 80",
+      "install_path_label": "Install path / Executable",
+      "install_path_placeholder": "e.g. /usr/sbin/nginx",
+      "container_name_label": "Container name",
+      "container_name_placeholder": "Docker container name (leave blank for non-Docker app)"
+    },
+    "health_check": {
+      "title": "Health check",
+      "hint": "Pick a probe profile for the Application Agent. Each profile knows how to grade a specific stack (Spring Actuator, Node /health, Nginx stub_status, Tomcat, Prometheus). Leave the profile blank for plain HTTP probe.",
+      "profile_label": "Probe profile",
+      "quick_fields": "Quick config",
+      "raw_json_label": "Raw config (JSON)",
+      "raw_json_hint": "Power users: full config + extras[]",
+      "optional": "optional",
+      "json_must_be_object": "JSON must be an object"
+    },
     "scan": {
       "section_title": "Scan applications on server",
       "section_hint": "Pick a server (with SSH configured) and click \"Scan applications\" to list running services (Nginx/MySQL/Redis/Docker...). Click \"Create new\" to pre-fill the form from a discovered app.",
@@ -268,8 +311,9 @@
       "version_label": "Version",
       "kind_label": "Kind",
       "service_label": "Service",
-      "detail_button": "View detail",
-      "detail_only_docker": "Only Docker containers have details for now. Other app types coming soon."
+      "detail_button": "Live detail",
+      "detail_only_docker": "Only Docker containers have details for now. Other app types coming soon.",
+      "hide_matched_label": "Only show apps not in CMDB"
     },
     "docker_detail": {
       "title": "Docker — full detail",
@@ -288,19 +332,91 @@
     }
   },
   "network_devices": {
-    "import_title": "Import Network devices from Excel"
+    "title": "Network devices",
+    "import_title": "Import Network devices from Excel",
+    "create_btn": "Create network device",
+    "edit_btn": "Edit network device",
+    "search_placeholder": "Search by code, name, hostname...",
+    "confirm_delete": "Delete \"{{name}}\"?",
+    "device_type": "Device type",
+    "port_count": "Port count",
+    "col_type": "Type",
+    "section": {
+      "device_info": "Device info",
+      "location_classification": "Location + Classification"
+    }
   },
   "storage": {
-    "import_title": "Import Storage from Excel"
+    "title": "Storage systems",
+    "import_title": "Import Storage from Excel",
+    "create_btn": "Create storage",
+    "edit_btn": "Edit storage",
+    "search_placeholder": "Search by code, name...",
+    "confirm_delete": "Delete \"{{name}}\"?",
+    "storage_type": "Type",
+    "capacity_tb": "Capacity (TB)",
+    "usage": "Usage",
+    "col_capacity_tb": "Capacity (TB)",
+    "col_usage": "Usage",
+    "section": {
+      "info": "Storage info",
+      "capacity_perf": "Capacity + Performance",
+      "management": "Management"
+    }
   },
   "cloud_resources": {
-    "import_title": "Import Cloud resources from Excel"
+    "title": "Cloud resources",
+    "import_title": "Import Cloud resources from Excel",
+    "create_btn": "Create cloud resource",
+    "edit_btn": "Edit cloud resource",
+    "search_placeholder": "Search by code, name...",
+    "confirm_delete": "Delete \"{{name}}\"?",
+    "resource_kind": "Resource kind",
+    "col_kind": "Resource kind",
+    "section": {
+      "info": "Cloud info",
+      "config": "Configuration"
+    }
   },
   "software_licenses": {
-    "import_title": "Import Software licenses from Excel"
+    "title": "Software licenses",
+    "import_title": "Import Software licenses from Excel",
+    "create_btn": "Create license",
+    "edit_btn": "Edit license",
+    "search_placeholder": "Search by product, code...",
+    "confirm_delete": "Delete \"{{name}}\"?",
+    "license_type": "License type",
+    "expires_in_days": "{{days}} days left",
+    "expired_days_ago": "Expired {{days}} days ago",
+    "col_product": "Product",
+    "col_type": "Type",
+    "col_expiry": "Expiry",
+    "usage_label": "Usage",
+    "section": {
+      "info": "License info",
+      "validity_cost": "Validity + cost",
+      "cost_classification": "Cost + Classification"
+    }
   },
   "ssl_certificates": {
-    "import_title": "Import SSL certificates from Excel"
+    "title": "SSL/TLS certificates",
+    "import_title": "Import SSL certificates from Excel",
+    "create_btn": "Create SSL certificate",
+    "edit_btn": "Edit SSL certificate",
+    "search_placeholder": "Search by common name, code...",
+    "confirm_delete": "Delete \"{{name}}\"?",
+    "auto_renew": "Auto-renew",
+    "expires_in_days": "{{days}} days left",
+    "expired_days_ago": "Expired {{days}} days ago",
+    "expires_in_days_short": "{{days}}d left",
+    "expired_days_ago_short": "Expired {{days}}d",
+    "col_valid_to": "Valid to",
+    "col_days_left": "Days left",
+    "section": {
+      "cert_info": "Certificate info",
+      "validity": "Validity",
+      "renewal_classification": "Renewal + Classification"
+    }
   },
   "users": {
     "username": "Username",
@@ -335,6 +451,18 @@
     "outgoing": "Outgoing (depends on)",
     "incoming": "Incoming (depended by)",
     "both": "Both",
+    "layout": "Layout",
+    "layout_dagre_lr": "Hierarchical →",
+    "layout_dagre_tb": "Hierarchical ↓",
+    "layout_breadthfirst": "Tree",
+    "layout_concentric": "Radial",
+    "type_filter": "Filter type",
+    "type_all": "All types",
+    "type_server": "Server only",
+    "type_database": "Database only",
+    "type_application": "Application only",
+    "hover_hint": "Hover a node to see details",
+    "no_edges_after_filter": "No edges match the current type filter (filter hides everything except the root).",
     "impact_only": "Downstream impact only",
     "legend": "Legend",
     "no_edges": "This CI has no relationships at depth {{depth}}",
@@ -376,7 +504,23 @@
     "subscriptions_title": "Notification settings",
     "subscriptions_help": "Toggle each row to enable/disable notifications per event and channel.",
     "subscriptions_footer": "INBOX: shown in the bell. EMAIL: sent to your email address.",
-    "event_type": "Event type"
+    "event_type": "Event type",
+    "event_label": {
+      "all": "All events",
+      "CI_STATUS_CHANGED": "CI status changed",
+      "CI_CREATED": "CI created",
+      "CI_DELETED": "CI deleted",
+      "SSL_EXPIRING": "SSL expiring",
+      "SSL_EXPIRED": "SSL expired",
+      "LICENSE_EXPIRING": "License expiring",
+      "LICENSE_EXPIRED": "License expired",
+      "CONTRACT_EXPIRING": "Contract expiring",
+      "CONTRACT_EXPIRED": "Contract expired",
+      "WARRANTY_EXPIRING": "Warranty expiring",
+      "IMPORT_JOB_FAILED": "Import failed",
+      "IMPORT_JOB_COMPLETED": "Import completed",
+      "USER_LOCKED": "User locked"
+    }
   },
   "lifecycle": {
     "title": "Lifecycle",
@@ -388,7 +532,15 @@
     "force_admin_warning": "Bypass state machine — ADMIN only. I confirm I want to force.",
     "requires_force": "requires force",
     "no_history": "No history yet",
-    "transitioned": "Status transitioned"
+    "transitioned": "Status transitioned",
+    "status": {
+      "PLANNED": "Planned",
+      "PROCURED": "Procured",
+      "IN_USE": "In use",
+      "MAINTENANCE": "Maintenance",
+      "RETIRED": "Retired",
+      "DISPOSED": "Disposed"
+    }
   },
   "contracts": {
     "title": "Contracts",
@@ -396,7 +548,30 @@
     "edit_title": "Edit contract",
     "auto_renew_help": "Auto-renew when expired",
     "created": "Contract created",
-    "updated": "Contract updated"
+    "updated": "Contract updated",
+    "filter_all": "All",
+    "expiring_soon_60d": "Expiring within 60d",
+    "search_placeholder": "Search by code, title, vendor...",
+    "col_title": "Title",
+    "col_type": "Type",
+    "col_status": "Status",
+    "col_end_date": "Ends",
+    "col_days_left": "Days left",
+    "expired_badge": "Expired",
+    "expired_long": "Expired {{days}}d ago",
+    "expires_in_short": "{{days}}d left",
+    "section_general": "General information",
+    "start_date": "Start",
+    "end_date": "End",
+    "value": "Value",
+    "attachment_link": "Attachment",
+    "notes_section": "Notes",
+    "linked_cis_title": "Linked CIs",
+    "no_linked_ci": "No CI linked yet",
+    "field_title": "Title",
+    "field_type": "Type",
+    "form_errors_hint": "Please check the fields with errors above.",
+    "contract_no_label": "Contract no (vendor)"
   },
   "incidents": {
     "title": "Incidents",
@@ -405,14 +580,54 @@
     "commented": "Comment sent",
     "status_changed": "Status changed",
     "reevaluate": "Re-evaluate",
-    "reevaluated": "Rule engine re-evaluated"
+    "reevaluated": "Rule engine re-evaluated",
+    "filter_all": "All",
+    "filter_open_only": "Open only",
+    "search_placeholder": "Search by code, title...",
+    "col_code": "Code",
+    "col_title": "Title",
+    "col_source": "Source",
+    "col_status": "Status",
+    "col_opened_at": "Opened at",
+    "field_title": "Title",
+    "field_severity": "Severity",
+    "field_ci_source": "Source CI (ID)",
+    "field_description": "Description",
+    "ci_source": "Source CI",
+    "ci_id_placeholder": "e.g. 42 — to run the rule engine",
+    "title_required": "Title is required.",
+    "start_investigating": "Start investigation",
+    "resolution_prompt": "Describe the resolution:",
+    "close_btn": "Close",
+    "reopen_btn": "Reopen",
+    "opened_at_label": "Opened:",
+    "closed_at_label": "Closed:",
+    "section_description": "Description",
+    "section_resolution": "Resolution",
+    "comment_title": "Comment",
+    "comment_placeholder": "Type your comment…",
+    "suspects_title": "Suspects",
+    "no_suspects_hint": "No suspects yet. Click \"Re-evaluate\" to run the rule engine.",
+    "view_suggested_runbook": "View suggested runbook"
   },
   "runbooks": {
     "title": "Runbook library",
     "new_title": "Create runbook",
     "edit_title": "Edit runbook",
     "created": "Runbook created",
-    "updated": "Runbook updated"
+    "updated": "Runbook updated",
+    "col_code": "Code",
+    "col_title": "Title",
+    "col_resource_type": "CI type",
+    "search_placeholder": "Search by code, title...",
+    "applies_to_label": "Applies to:",
+    "field_code": "Code",
+    "field_title": "Title",
+    "field_resource_type": "Applies to CI type",
+    "field_tags": "Tags (comma-separated)",
+    "field_body": "Content (Markdown)",
+    "body_placeholder": "## Step 1 — Verify&#10;- Check ABC&#10;- Run command XYZ",
+    "fields_required": "Code, title and content are required."
   },
   "rca": {
     "title": "RCA Rules",
@@ -420,22 +635,57 @@
     "edit_title": "Edit rule",
     "help": "Rule engine generates suspects when an incident is opened. Sorted by priority (lower runs first).",
     "created": "Rule created",
-    "updated": "Rule updated"
+    "updated": "Rule updated",
+    "col_name": "Name",
+    "col_when": "When",
+    "no_rule": "No rules found",
+    "filter_placeholder": "Filter…",
+    "field_name": "Name",
+    "field_description": "Description",
+    "field_priority": "Priority (lower runs first)",
+    "field_enabled_on": "On",
+    "field_enabled_off": "Off",
+    "when_section": "WHEN — trigger conditions (empty = wildcard)",
+    "field_tag": "CI with tag",
+    "field_max_depth": "Max depth (UPSTREAM/DOWNSTREAM only)",
+    "field_suggested_runbook": "Suggested runbook",
+    "rule_required": "Code and name are required."
   },
   "dashboards": {
     "title": "Custom Dashboards",
     "new_title": "Create dashboard",
     "edit_title": "Edit dashboard",
     "created": "Dashboard created",
-    "updated": "Dashboard updated"
+    "updated": "Dashboard updated",
+    "no_dashboard": "No dashboards yet. Click \"Create\" to start.",
+    "new_widget_title": "New widget",
+    "field_code": "Code",
+    "field_name": "Name",
+    "field_description": "Description",
+    "field_share": "Share",
+    "shared_label": "Shared (requires dashboard.share)",
+    "private_label": "Only me",
+    "widget_type_label": "Type",
+    "code_name_required": "Code and dashboard name are required."
   },
   "reports": {
     "title": "Reports",
     "run_template": "Run template",
-    "run_success": "Report completed"
+    "run_success": "Report completed",
+    "col_name": "Name",
+    "col_run_at": "Run at",
+    "col_status": "Status",
+    "col_rows": "Rows",
+    "no_report": "No reports yet"
   },
   "inventory_discovery": {
-    "title": "Application discovery on server"
+    "title": "Application discovery on server",
+    "in_cmdb_badge": "Already in CMDB",
+    "view_detail": "View in CMDB",
+    "open_full": "Open full",
+    "auto_filled_from_server": "This field was just auto-filled from the server",
+    "auto_filled_from_db": "This field was just auto-filled from the DB",
+    "auto_filled_badge": "⚡ Auto"
   },
   "services": {
     "title": "Service Inventory",
@@ -511,8 +761,13 @@
     "tree": {
       "title": "Service tree (parent → child)",
       "add_child": "Add child",
-      "prompt_child_id": "Enter child service ID:",
-      "confirm_remove": "Remove this parent-child relationship?"
+      "remove_child": "Remove child link",
+      "confirm_remove": "Remove this parent-child relationship?",
+      "picker_title": "Pick a child service",
+      "picker_placeholder": "Type name or code…",
+      "picker_hint": "Self and descendants are hidden to prevent cycles.",
+      "picker_no_results": "No services match your search.",
+      "picker_empty_hint": "Start typing to find a service."
     },
     "health": {
       "title": "Aggregate health from linked CIs"
@@ -531,7 +786,9 @@
     "edit": "Edit Specification",
     "section": {
       "identity": "Identity"
-    }
+    },
+    "bundle_hint": "Includes multiple sub-specs",
+    "active_hint": "Shown in the create Service dropdown"
   },
   "discovery": {
     "title": "Auto-discovery",
@@ -541,7 +798,23 @@
     "session_started": "Session started",
     "applied": "Applied",
     "batch_applied": "Batch applied",
-    "ignored": "Ignored"
+    "ignored": "Ignored",
+    "col_name": "Name",
+    "col_status": "Status",
+    "col_created_at": "Created at",
+    "no_session": "No discovery sessions yet",
+    "pagination_prev": "Previous",
+    "pagination_next": "Next",
+    "pagination_page": "Page {{current}} / {{total}}",
+    "summary_total": "Total",
+    "summary_new": "New",
+    "summary_matched": "Matched",
+    "summary_conflicting": "Conflicting",
+    "no_finding": "No findings",
+    "session_name_label": "Session name",
+    "session_name_placeholder": "e.g. Scan DC1 servers",
+    "invalid_json": "Invalid JSON",
+    "stub_warning": "{{probeType}} is not implemented in pilot. You can submit to see the error log, or use FILE_IMPORT to upload JSON from an external tool."
   },
   "credentials": {
     "title": "Discovery credentials",
@@ -549,7 +822,15 @@
     "new_title": "Create credential",
     "edit_title": "Edit credential",
     "created": "Credential created",
-    "updated": "Credential updated"
+    "updated": "Credential updated",
+    "col_name": "Name",
+    "col_type": "Type",
+    "no_credential": "No credentials yet",
+    "name_label": "Name",
+    "type_label": "Type",
+    "secret_label": "Secret",
+    "secret_label_edit": "Secret (empty = keep current)",
+    "secret_placeholder_kept": "•••••••• (currently set)"
   },
   "auth_providers": {
     "title": "Auth providers (SSO / LDAP)",
@@ -559,11 +840,27 @@
     "created": "Provider created",
     "updated": "Provider updated",
     "test_ok": "Test OK",
-    "test_partial": "Test partial"
+    "test_partial": "Test partial",
+    "col_display_name": "Display name",
+    "col_type": "Type",
+    "no_provider": "No auth providers yet",
+    "cannot_delete_local": "Cannot delete LOCAL provider",
+    "scaffold_warning": "SAML/LDAP/OIDC is scaffold-only in pilot. Phase 9.5 will implement Spring Security SAML2 + ldaptive bind. Only LOCAL works today.",
+    "display_name_label": "Display name",
+    "type_label": "Type",
+    "signing_cert_label": "Signing cert (PEM)",
+    "signing_cert_label_edit": "Signing cert (empty = keep current)",
+    "bind_password_label": "Bind password",
+    "bind_password_label_edit": "Bind password (empty = keep current)",
+    "code_name_required": "Code and display name are required.",
+    "attribute_mapping_invalid": "Attribute mapping JSON is invalid",
+    "group_mapping_invalid": "Group mapping JSON is invalid"
   },
   "security_events": {
     "title": "Security event log",
-    "help": "Logs hardening / sensitive-access events. Distinct from audit log (mutations) and auth audit log (login events)."
+    "help": "Logs hardening / sensitive-access events. Distinct from audit log (mutations) and auth audit log (login events).",
+    "pagination_prev": "Previous",
+    "pagination_next": "Next"
   },
   "itsm": {
     "configs_title": "ITSM configs",
@@ -584,7 +881,13 @@
     "ticket_created": "Ticket created",
     "ticket_linked": "Ticket linked",
     "unlinked": "Unlinked",
-    "confirm_unlink": "Confirm unlink?"
+    "confirm_unlink": "Confirm unlink?",
+    "external_id_placeholder": "External ID (e.g. OPS-123 or sys_id)",
+    "col_system": "System",
+    "webhook_secret_placeholder": "HMAC-SHA256 secret to verify inbound webhook",
+    "has_secret_hint": "(currently set — empty to keep)",
+    "has_secret_short": "(currently set)",
+    "last_test_error": "Last test error: {{error}}"
   },
   "monitoring": {
     "sources_title": "Monitoring sources",
@@ -605,7 +908,11 @@
     "add_link": "Link source",
     "linked": "Linked",
     "unlinked": "Unlinked",
-    "confirm_unlink": "Confirm unlink?"
+    "confirm_unlink": "Confirm unlink?",
+    "has_secret_hint": "(currently set — empty to keep)",
+    "has_secret_short": "(currently set)",
+    "poll_interval_label": "Poll interval (seconds)",
+    "last_poll_error": "Last poll error: {{error}}"
   },
   "import": {
     "row": "Row",
@@ -626,23 +933,167 @@
     "page_description": "Pick an agent type to open its orchestration page (opens in a new tab).",
     "server": {
       "title": "Server Agent",
-      "description": "Orchestrate, monitor, and run tasks on servers."
+      "description": "Orchestrate, monitor, and run tasks on servers.",
+      "offline_hint": "Agent service offline — start: server-agent serve",
+      "search_placeholder": "Type name / hostname / IP to find a server in CMDB…",
+      "history_filter_placeholder": "Filter by hostname / IP…"
     },
     "database": {
       "title": "Database Agent",
-      "description": "Manage queries, schemas, backups, and database health."
+      "description": "Manage queries, schemas, backups, and database health.",
+      "offline_hint": "DB Agent service offline — start: db-agent serve",
+      "search_placeholder": "Type name / dbName / host / cluster to find a database in CMDB…",
+      "history_filter_placeholder": "Filter by cluster name / engine / topology…"
+    },
+    "firewall": {
+      "title": "Firewall Agent",
+      "description": "Inspect rules, drops, sessions, and traffic anomalies."
+    },
+    "storage": {
+      "title": "Storage Agent",
+      "description": "Track capacity, IOPS, latency, and SAN/NAS health."
+    },
+    "loadbalancer": {
+      "title": "Load Balancing Agent",
+      "description": "Inspect VIPs, pools, backend health, and traffic distribution."
     },
     "kafka": {
       "title": "Kafka Agent",
-      "description": "Track topics, consumer groups, lag, and stream events."
+      "description": "Track topics, consumer groups, lag, and stream events.",
+      "subtitle": "Pick a Kafka CI → fetch cluster metadata + topics + consumer lag.",
+      "offline_hint": "Kafka Agent offline — start: kafka-agent serve",
+      "agent_not_running": "Python kafka-agent service is not running.",
+      "search_placeholder": "Find Kafka cluster by code/name/host…",
+      "empty_hint": "No Kafka cluster found. Create one in CMDB or",
+      "selected": "Selected Kafka",
+      "change": "Change",
+      "run_check": "Run health check",
+      "checking": "Checking…",
+      "view_ci": "View CI detail",
+      "no_host_title": "No bootstrap server",
+      "no_host_hint": "Need host:port in CMDB (default 9092).",
+      "history_title": "Recent checks",
+      "history_filter_placeholder": "Filter by cluster/code…",
+      "report_title": "Kafka health report",
+      "no_issues": "No issues — Kafka cluster is healthy.",
+      "unreachable": "Unreachable",
+      "what_will_be_checked": "What this agent checks",
+      "summary": {
+        "brokers": "Brokers",
+        "topics": "Topics",
+        "partitions": "Partitions",
+        "consumer_groups": "Consumer groups",
+        "urp": "Under-replicated",
+        "offline": "Offline partitions",
+        "max_lag": "Max lag (msgs)"
+      },
+      "section": {
+        "cluster": "Cluster",
+        "topics": "Topics",
+        "consumer_groups": "Consumer groups",
+        "controllers": "Controllers"
+      },
+      "info_cluster": "Cluster",
+      "info_topics": "Topics",
+      "info_consumer_groups": "Consumer groups & lag"
     },
     "redis": {
       "title": "Redis Agent",
-      "description": "Monitor cache, keys, memory, and replication."
+      "description": "Monitor cache, keys, memory, and replication.",
+      "subtitle": "Pick a Redis CI → INFO + SLOWLOG + CLIENT LIST + replication / cluster topology.",
+      "offline_hint": "Redis Agent offline — start: redis-agent serve",
+      "agent_not_running": "Python redis-agent service is not running.",
+      "search_placeholder": "Find Redis by code/name/host…",
+      "empty_hint": "No Redis instance found. Create one in CMDB or",
+      "selected": "Selected Redis",
+      "change": "Change",
+      "run_check": "Run health check",
+      "checking": "Checking…",
+      "view_ci": "View CI detail",
+      "no_host_title": "No host/port",
+      "no_host_hint": "Need host:port in CMDB (default 6379).",
+      "history_title": "Recent checks",
+      "history_filter_placeholder": "Filter by code/name…",
+      "report_title": "Redis health report",
+      "no_issues": "No issues — Redis is healthy.",
+      "unreachable": "Unreachable",
+      "slowlog": "Slow log",
+      "client_list": "Client list",
+      "what_will_be_checked": "What this agent checks",
+      "summary": {
+        "nodes": "Nodes reachable",
+        "memory": "Memory used",
+        "clients": "Connected clients",
+        "ops": "Ops"
+      },
+      "info_runtime": "Runtime status",
+      "info_topology": "Topology",
+      "info_diag": "Diagnostics"
     },
     "application": {
       "title": "Application Agent",
-      "description": "Observe deployments, logs, and metrics of applications."
+      "description": "Observe deployments, logs, and metrics of applications.",
+      "subtitle": "Pick an application → run HTTP/TCP probe → see status + issues.",
+      "offline_hint": "Python app-agent offline",
+      "agent_not_running": "Python app-agent service is not running.",
+      "search_placeholder": "Find application by code/name/host…",
+      "empty_hint": "No application matched. Try another keyword or",
+      "selected": "Selected app",
+      "change": "Change",
+      "run_check": "Run health check",
+      "checking": "Checking…",
+      "view_ci": "View CI detail",
+      "no_probe_target_title": "No probe target",
+      "no_probe_target_hint": "Need either URL or host:port in CMDB to probe.",
+      "history_title": "Recent checks",
+      "history_filter_placeholder": "Filter by code/name…",
+      "report_title": "Health report",
+      "http_probe": "HTTP probe",
+      "tcp_probe": "TCP probe",
+      "port_open": "Port open",
+      "port_closed": "Port closed",
+      "no_issues": "No issues — application is healthy.",
+      "what_will_be_checked": "What this agent checks",
+      "grading": "Scoring rules"
+    },
+    "chat": {
+      "title": "Chat with Agent",
+      "open_aria": "Open chat with Agent",
+      "close_aria": "Close",
+      "input_placeholder": "Ask the Agent about a server or request a health check…",
+      "triggering_health": "⚡ Triggering health check as requested…",
+      "cannot_trigger": "Cannot trigger health check — no server selected or SSH credentials not configured.",
+      "error_calling": "Chat call failed: {{error}}",
+      "read_only_banner": "Read-only · all mutations blocked",
+      "suggestion": {
+        "run_health": "Run health check for this server",
+        "cpu_status": "How is the server CPU?",
+        "severity_check": "Are there any critical issues?",
+        "explain_recs": "Explain the recommendations"
+      }
+    },
+    "toast": {
+      "completed": "Completed",
+      "check_failed": "Check failed",
+      "history_load_failed": "Failed to load history",
+      "delete_failed": "Failed to delete"
+    },
+    "history": {
+      "all_status": "All statuses",
+      "empty": "No checks yet.",
+      "empty_with_filter": "No history matches the filter."
+    },
+    "report": {
+      "quorum_lost": "LOST",
+      "data_loss_risk": "⚠️ DATA LOSS RISK",
+      "split_brain_detected": "⚠️ SPLIT-BRAIN DETECTED",
+      "needs_mtw": "needs MTW",
+      "reason_label": "Reason:",
+      "risk_if_done_label": "Risk if done:",
+      "risk_if_not_done_label": "Risk if NOT done:",
+      "llm_error_fallback": "LLM error · fallback",
+      "skip_unreachable": "Skip — server unreachable",
+      "estimated_cost": "Estimated"
     }
   }
 }

@@ -43,12 +43,12 @@ export function DiscoveryListPage() {
         <table className="w-full text-sm">
           <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
-              <th className="text-left px-3 py-2 font-medium text-slate-700">Tên</th>
+              <th className="text-left px-3 py-2 font-medium text-slate-700">{t("discovery.col_name")}</th>
               <th className="text-left px-3 py-2 font-medium text-slate-700">Probe</th>
               <th className="text-left px-3 py-2 font-medium text-slate-700">Target</th>
-              <th className="text-center px-3 py-2 font-medium text-slate-700">Trạng thái</th>
+              <th className="text-center px-3 py-2 font-medium text-slate-700">{t("discovery.col_status")}</th>
               <th className="text-center px-3 py-2 font-medium text-slate-700">Findings</th>
-              <th className="text-left px-3 py-2 font-medium text-slate-700">Tạo lúc</th>
+              <th className="text-left px-3 py-2 font-medium text-slate-700">{t("discovery.col_created_at")}</th>
             </tr>
           </thead>
           <tbody>
@@ -83,7 +83,7 @@ export function DiscoveryListPage() {
             })}
             {data?.content.length === 0 && (
               <tr><td colSpan={6} className="text-center text-sm text-slate-400 py-6">
-                <Search className="h-4 w-4 inline mr-1" />Chưa có session discovery nào
+                <Search className="h-4 w-4 inline mr-1" />{t("discovery.no_session")}
               </td></tr>
             )}
           </tbody>
@@ -92,9 +92,9 @@ export function DiscoveryListPage() {
 
       {data && data.totalPages > 1 && (
         <div className="flex justify-end gap-2">
-          <Button size="sm" variant="outline" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>Trước</Button>
-          <span className="text-sm text-slate-500 self-center">Trang {page + 1} / {data.totalPages}</span>
-          <Button size="sm" variant="outline" disabled={page >= data.totalPages - 1} onClick={() => setPage((p) => p + 1)}>Sau</Button>
+          <Button size="sm" variant="outline" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>{t("discovery.pagination_prev")}</Button>
+          <span className="text-sm text-slate-500 self-center">{t("discovery.pagination_page", { current: page + 1, total: data.totalPages })}</span>
+          <Button size="sm" variant="outline" disabled={page >= data.totalPages - 1} onClick={() => setPage((p) => p + 1)}>{t("discovery.pagination_next")}</Button>
         </div>
       )}
     </div>

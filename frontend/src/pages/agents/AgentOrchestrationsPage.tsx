@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import {
-  Server, Database, Workflow, Zap, AppWindow,
+  Server, Database, Workflow, Zap, AppWindow, Shield, HardDrive, Share2,
   type LucideIcon,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -16,6 +16,9 @@ interface AgentDef {
 const AGENTS: AgentDef[] = [
   { key: "server",      href: "/agents/server",      Icon: Server,    iconBg: "bg-cyan-50",    iconFg: "text-cyan-600" },
   { key: "database",    href: "/agents/database",    Icon: Database,  iconBg: "bg-blue-50",    iconFg: "text-blue-600" },
+  { key: "firewall",    href: "/agents/firewall",    Icon: Shield,    iconBg: "bg-rose-50",    iconFg: "text-rose-600" },
+  { key: "storage",     href: "/agents/storage",     Icon: HardDrive, iconBg: "bg-amber-50",   iconFg: "text-amber-600" },
+  { key: "loadbalancer", href: "/agents/loadbalancer", Icon: Share2,   iconBg: "bg-teal-50",    iconFg: "text-teal-600" },
   { key: "kafka",       href: "/agents/kafka",       Icon: Workflow,  iconBg: "bg-orange-50",  iconFg: "text-orange-600" },
   { key: "redis",       href: "/agents/redis",       Icon: Zap,       iconBg: "bg-red-50",     iconFg: "text-red-600" },
   { key: "application", href: "/agents/application", Icon: AppWindow, iconBg: "bg-purple-50",  iconFg: "text-purple-600" },

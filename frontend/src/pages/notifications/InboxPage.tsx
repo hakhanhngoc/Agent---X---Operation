@@ -32,7 +32,7 @@ export function InboxPage() {
       {error && <Alert variant="destructive">{String(error)}</Alert>}
 
       {isLoading ? (
-        <div className="text-sm text-slate-500">Đang tải…</div>
+        <div className="text-sm text-slate-500">{t("common.loading")}</div>
       ) : !data || data.content.length === 0 ? (
         <div className="text-sm text-slate-500 py-12 text-center border border-dashed rounded-md">
           {t("notifications.empty")}

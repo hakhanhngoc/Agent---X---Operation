@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Plus, Search as SearchIcon, Trash2, Upload, Download } from "lucide-react";
@@ -38,6 +38,16 @@ export function NetworkDeviceListPage() {
     setPage(0);
   };
 
+  // Live-search: tự update filter sau 350ms khi user dừng gõ.
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setFilter((f) => ({ ...f, q: q || undefined }));
+      setPage(0);
+    }, 350);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
+
   const onExport = async () => {
     const blob = await networkDeviceApi.exportFile(filter, i18n.language as "vi" | "en");
     downloadBlob(blob, `network-devices-${new Date().toISOString().slice(0, 10)}.xlsx`);
@@ -54,9 +64,9 @@ export function NetworkDeviceListPage() {
   };
 
   const columns: Column<CiNetworkDevice>[] = [
-    { key: "code", header: "Code", cell: (d) => <span className="text-slate-900 font-medium">{d.code}</span>, width: "10rem" },
-    { key: "name", header: t("databases.name"), cell: (d) => d.name },
-    { key: "type", header: "Loại", cell: (d) => d.deviceType, width: "10rem" },
+    { key: "code", header: t("servers.code"), cell: (d) => <span className="text-slate-900 font-medium">{d.code}</span>, width: "10rem" },
+    { key: "name", header: t("common.field.name"), cell: (d) => d.name },
+    { key: "type", header: t("network_devices.col_type"), cell: (d) => d.deviceType, width: "10rem" },
     { key: "vendor", header: "Vendor", cell: (d) => d.vendor ?? "—", width: "10rem" },
     { key: "mgmtIp", header: "Mgmt IP", cell: (d) => d.mgmtIp ?? "—", width: "10rem" },
     { key: "ports", header: "Ports", cell: (d) => d.portCount ?? "—", width: "5rem" },
@@ -82,7 +92,7 @@ export function NetworkDeviceListPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-900">Thiết bị mạng</h1>
+        <h1 className="text-2xl font-bold text-slate-900">{t("network_devices.title")}</h1>
         <div className="flex gap-2">
           <Can permission="ci.import">
             <Button variant="outline" onClick={() => navigate("/inventory/network-devices/import")}>
@@ -105,7 +115,7 @@ export function NetworkDeviceListPage() {
       <form onSubmit={onSearch} className="flex gap-2">
         <div className="relative flex-1 max-w-md">
           <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm theo code, name, hostname..." className="pl-9" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("network_devices.search_placeholder")} className="pl-9" />
         </div>
         <Button type="submit" variant="outline">{t("common.search")}</Button>
       </form>

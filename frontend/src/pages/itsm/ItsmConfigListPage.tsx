@@ -40,12 +40,12 @@ export function ItsmConfigListPage() {
   }
 
   const columns: Column<ItsmConfig>[] = [
-    { key: "code", header: "Code", cell: (c) => <span className="font-medium">{c.code}</span>, width: "10rem" },
-    { key: "name", header: "Tên", cell: (c) => c.name },
-    { key: "system", header: "Hệ thống", cell: (c) => c.system, width: "7rem" },
+    { key: "code", header: t("servers.code"), cell: (c) => <span className="font-medium">{c.code}</span>, width: "10rem" },
+    { key: "name", header: t("common.field.name"), cell: (c) => c.name },
+    { key: "system", header: t("itsm.col_system"), cell: (c) => c.system, width: "7rem" },
     { key: "url", header: "URL", cell: (c) => <span className="font-mono text-xs">{c.baseUrl}</span> },
     {
-      key: "enabled", header: "Trạng thái", width: "8rem",
+      key: "enabled", header: t("common.field.status"), width: "8rem",
       cell: (c) => c.enabled
         ? <span className="inline-flex items-center gap-1 text-emerald-700"><Wifi className="h-3 w-3" />enabled</span>
         : <span className="inline-flex items-center gap-1 text-slate-500"><WifiOff className="h-3 w-3" />off</span>,

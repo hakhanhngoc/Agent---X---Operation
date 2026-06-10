@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Plus, Search as SearchIcon, Lock, Unlock, Trash2, KeyRound, Edit2 } from "lucide-react";
@@ -37,6 +37,15 @@ export function UserListPage() {
     setFilterQ(q || undefined);
     setPage(0);
   };
+
+  // Live-search: tự update filterQ sau 350ms khi user dừng gõ.
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setFilterQ(q || undefined);
+      setPage(0);
+    }, 350);
+    return () => clearTimeout(id);
+  }, [q]);
 
   const toggleStatus = async (u: UserDetail) => {
     const next = u.status === "ACTIVE" ? "LOCKED" : "ACTIVE";

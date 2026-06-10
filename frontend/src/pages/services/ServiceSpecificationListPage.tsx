@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { FileText, Plus, Trash2 } from "lucide-react";
@@ -15,10 +15,16 @@ export function ServiceSpecificationListPage() {
   const navigate = useNavigate();
   const toast = useToast();
   const [q, setQ] = useState("");
+  // Debounced `q` — fire query 350ms sau khi user dừng gõ thay vì mỗi keystroke.
+  const [dq, setDq] = useState("");
+  useEffect(() => {
+    const id = setTimeout(() => setDq(q), 350);
+    return () => clearTimeout(id);
+  }, [q]);
   const [type, setType] = useState<ServiceType | "">("");
   const [page, setPage] = useState(0);
 
-  const { data, isLoading } = useServiceSpecList(q || undefined, type || undefined, undefined, page, 25);
+  const { data, isLoading } = useServiceSpecList(dq || undefined, type || undefined, undefined, page, 25);
   const del = useDeleteServiceSpec();
 
   async function handleDelete(id: number, code: string) {

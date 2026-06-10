@@ -97,7 +97,7 @@ export function DiscoveryDetailPage() {
 
   if (sErr) return <Alert variant="destructive">{String(sErr)}</Alert>;
   if (fErr) return <Alert variant="destructive">{String(fErr)}</Alert>;
-  if (!session) return <div className="text-sm text-slate-500">Đang tải…</div>;
+  if (!session) return <div className="text-sm text-slate-500">{t("common.loading")}</div>;
 
   return (
     <div className="space-y-4">
@@ -124,15 +124,15 @@ export function DiscoveryDetailPage() {
         {session.targetScope && <span className="text-slate-600">Target: <code className="font-mono">{session.targetScope}</code></span>}
         {session.summary?.total != null && (
           <>
-            <span className="text-slate-500">Tổng: <b>{String(session.summary.total)}</b></span>
-            <span className="text-slate-500">Mới: <b className="text-blue-700">{String(session.summary.new)}</b></span>
-            <span className="text-slate-500">Match: <b className="text-emerald-700">{String(session.summary.matched)}</b></span>
+            <span className="text-slate-500">{t("discovery.summary_total")}: <b>{String(session.summary.total)}</b></span>
+            <span className="text-slate-500">{t("discovery.summary_new")}: <b className="text-blue-700">{String(session.summary.new)}</b></span>
+            <span className="text-slate-500">{t("discovery.summary_matched")}: <b className="text-emerald-700">{String(session.summary.matched)}</b></span>
             {Number(session.summary.conflicting) > 0 && (
-              <span className="text-slate-500">Conflict: <b className="text-amber-700">{String(session.summary.conflicting)}</b></span>
+              <span className="text-slate-500">{t("discovery.summary_conflicting")}: <b className="text-amber-700">{String(session.summary.conflicting)}</b></span>
             )}
           </>
         )}
-        {session.startedAt && <span className="text-xs text-slate-400">Bắt đầu: {new Date(session.startedAt).toLocaleString()}</span>}
+        {session.startedAt && <span className="text-xs text-slate-400">{t("discovery.start_scan")}: {new Date(session.startedAt).toLocaleString()}</span>}
       </div>
 
       {session.errorMessage && (
@@ -210,7 +210,7 @@ export function DiscoveryDetailPage() {
               </tr>
             ))}
             {findings.length === 0 && (
-              <tr><td colSpan={8} className="text-center text-sm text-slate-400 py-6">Chưa có finding</td></tr>
+              <tr><td colSpan={8} className="text-center text-sm text-slate-400 py-6">{t("discovery.no_finding")}</td></tr>
             )}
           </tbody>
         </table>

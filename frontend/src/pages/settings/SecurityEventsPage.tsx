@@ -78,9 +78,9 @@ export function SecurityEventsPage() {
 
       {data && data.totalPages > 1 && (
         <div className="flex justify-end gap-2">
-          <Button size="sm" variant="outline" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>Trước</Button>
-          <span className="text-sm text-slate-500 self-center">Trang {page + 1} / {data.totalPages}</span>
-          <Button size="sm" variant="outline" disabled={page >= data.totalPages - 1} onClick={() => setPage((p) => p + 1)}>Sau</Button>
+          <Button size="sm" variant="outline" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>{t("discovery.pagination_prev")}</Button>
+          <span className="text-sm text-slate-500 self-center">{t("discovery.pagination_page", { current: page + 1, total: data.totalPages })}</span>
+          <Button size="sm" variant="outline" disabled={page >= data.totalPages - 1} onClick={() => setPage((p) => p + 1)}>{t("discovery.pagination_next")}</Button>
         </div>
       )}
     </div>

@@ -52,7 +52,7 @@ export function RcaRulesPage() {
         className="w-full max-w-md rounded-md border border-slate-300 px-3 py-1.5 text-sm"
         value={filter}
         onChange={(e) => setFilter(e.target.value)}
-        placeholder="Filter…"
+        placeholder={t("rca.filter_placeholder")}
       />
 
       {error && <Alert variant="destructive">{String(error)}</Alert>}
@@ -62,8 +62,8 @@ export function RcaRulesPage() {
           <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
               <th className="text-left px-3 py-2 font-medium text-slate-700">Code</th>
-              <th className="text-left px-3 py-2 font-medium text-slate-700">Tên</th>
-              <th className="text-left px-3 py-2 font-medium text-slate-700">Khi nào</th>
+              <th className="text-left px-3 py-2 font-medium text-slate-700">{t("rca.col_name")}</th>
+              <th className="text-left px-3 py-2 font-medium text-slate-700">{t("rca.col_when")}</th>
               <th className="text-left px-3 py-2 font-medium text-slate-700">Strategy</th>
               <th className="text-center px-3 py-2 font-medium text-slate-700">Weight</th>
               <th className="text-center px-3 py-2 font-medium text-slate-700">Priority</th>
@@ -110,7 +110,7 @@ export function RcaRulesPage() {
               </tr>
             ))}
             {filtered.length === 0 && (
-              <tr><td colSpan={8} className="text-center text-sm text-slate-400 py-6">Không có rule nào</td></tr>
+              <tr><td colSpan={8} className="text-center text-sm text-slate-400 py-6">{t("rca.no_rule")}</td></tr>
             )}
           </tbody>
         </table>

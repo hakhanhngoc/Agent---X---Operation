@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Plus, Search as SearchIcon, Trash2, AlertTriangle, Upload, Download } from "lucide-react";
@@ -38,6 +38,16 @@ export function SoftwareLicenseListPage() {
     setPage(0);
   };
 
+  // Live-search: tự update filter sau 350ms khi user dừng gõ.
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setFilter((f) => ({ ...f, q: q || undefined }));
+      setPage(0);
+    }, 350);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
+
   const onExport = async () => {
     const blob = await softwareLicenseApi.exportFile(filter, i18n.language as "vi" | "en");
     downloadBlob(blob, `software-licenses-${new Date().toISOString().slice(0, 10)}.xlsx`);
@@ -54,16 +64,16 @@ export function SoftwareLicenseListPage() {
   };
 
   const columns: Column<CiSoftwareLicense>[] = [
-    { key: "code", header: "Code", cell: (l) => <span className="font-medium">{l.code}</span>, width: "10rem" },
-    { key: "product", header: "Sản phẩm", cell: (l) => l.product },
-    { key: "type", header: "Loại", cell: (l) => l.licenseType, width: "8rem" },
+    { key: "code", header: t("servers.code"), cell: (l) => <span className="font-medium">{l.code}</span>, width: "10rem" },
+    { key: "product", header: t("software_licenses.col_product"), cell: (l) => l.product },
+    { key: "type", header: t("software_licenses.col_type"), cell: (l) => l.licenseType, width: "8rem" },
     {
       key: "seats", header: "Seats", width: "8rem",
       cell: (l) => l.seatsTotal == null ? "—" :
         <span>{l.seatsUsed ?? 0}/{l.seatsTotal}{l.seatsAvailable != null && <span className="text-slate-400 ml-1">({l.seatsAvailable} free)</span>}</span>,
     },
     {
-      key: "expiry", header: "Hết hạn", width: "12rem",
+      key: "expiry", header: t("software_licenses.col_expiry"), width: "12rem",
       cell: (l) => {
         if (!l.expiryDate) return "—";
         const d = l.daysUntilExpiry;
@@ -97,7 +107,7 @@ export function SoftwareLicenseListPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-900">Bản quyền phần mềm</h1>
+        <h1 className="text-2xl font-bold text-slate-900">{t("software_licenses.title")}</h1>
         <div className="flex gap-2">
           <Can permission="ci.import">
             <Button variant="outline" onClick={() => navigate("/inventory/software-licenses/import")}>
@@ -120,7 +130,7 @@ export function SoftwareLicenseListPage() {
       <form onSubmit={onSearch} className="flex gap-2">
         <div className="relative flex-1 max-w-md">
           <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm theo product, code..." className="pl-9" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("software_licenses.search_placeholder")} className="pl-9" />
         </div>
         <Button type="submit" variant="outline">{t("common.search")}</Button>
       </form>

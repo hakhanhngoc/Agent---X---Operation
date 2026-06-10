@@ -119,41 +119,56 @@ function DetailBody({ data, t, containerName }: { data: DockerDetailResult; t: (
         </Alert>
       )}
 
+      {/* 3. Images — khi xem 1 container cụ thể, chỉ show image của container đó */}
+      {(() => {
+        const imgs = hasContainer ? filterImagesForContainer(data.images, data.container!) : data.images;
+        return (
+          <Section
+            title={`${t("applications.docker_detail.section.images")} (${imgs.length})`}
+            icon={Box}
+          >
+            <ImagesSection imgs={imgs} />
+          </Section>
+        );
+      })()}
+
+      {/* 4. Networks — khi xem 1 container cụ thể, chỉ show network của container đó */}
+      {(() => {
+        const nets = hasContainer ? filterNetworksForContainer(data.networks, data.container!) : data.networks;
+        return (
+          <Section
+            title={`${t("applications.docker_detail.section.networks")} (${nets.length})`}
+            icon={Network}
+          >
+            <NetworksSection nets={nets} />
+          </Section>
+        );
+      })()}
+
+      {/* 5. Volumes — khi xem 1 container cụ thể, chỉ show volume mà container đó mount */}
+      {(() => {
+        const vols = hasContainer ? filterVolumesForContainer(data.volumes, data.container!) : data.volumes;
+        return (
+          <Section
+            title={`${t("applications.docker_detail.section.volumes")} (${vols.length})`}
+            icon={HardDrive}
+          >
+            <VolumesSection vols={vols} />
+          </Section>
+        );
+      })()}
+
+      {/* 6. Security */}
+      <Section title={t("applications.docker_detail.section.security")} icon={ShieldCheck}>
+        <SecuritySection sec={data.security} />
+      </Section>
+
       {/* 7. Compose */}
       {data.compose && (
         <Section title={t("applications.docker_detail.section.compose")} icon={Layers}>
           <ComposeSection c={data.compose} />
         </Section>
       )}
-
-      {/* 3. Images */}
-      <Section
-        title={`${t("applications.docker_detail.section.images")} (${data.images.length})`}
-        icon={Box}
-      >
-        <ImagesSection imgs={data.images} />
-      </Section>
-
-      {/* 4. Networks */}
-      <Section
-        title={`${t("applications.docker_detail.section.networks")} (${data.networks.length})`}
-        icon={Network}
-      >
-        <NetworksSection nets={data.networks} />
-      </Section>
-
-      {/* 5. Volumes */}
-      <Section
-        title={`${t("applications.docker_detail.section.volumes")} (${data.volumes.length})`}
-        icon={HardDrive}
-      >
-        <VolumesSection vols={data.volumes} />
-      </Section>
-
-      {/* 6. Security */}
-      <Section title={t("applications.docker_detail.section.security")} icon={ShieldCheck}>
-        <SecuritySection sec={data.security} />
-      </Section>
     </>
   );
 }
@@ -448,6 +463,68 @@ function StatusBadge({ state }: { state: string }) {
 function fmtTime(s: string | undefined): string {
   if (!s) return "—";
   try { return new Date(s).toLocaleString(); } catch { return s; }
+}
+
+function filterImagesForContainer(
+  images: DockerDetailResult["images"],
+  container: NonNullable<DockerDetailResult["container"]>,
+): DockerDetailResult["images"] {
+  const containerImgId = container.image_id?.replace(/^sha256:/, "") ?? "";
+  const containerImgTag = container.image ?? "";
+
+  const matched = images.filter((img) => {
+    if (containerImgId && img.id) {
+      const imgId = img.id.replace(/^sha256:/, "");
+      if (imgId === containerImgId) return true;
+      if (imgId.startsWith(containerImgId) || containerImgId.startsWith(imgId)) return true;
+    }
+    if (containerImgTag && img.repository) {
+      const fullTag = img.tag ? `${img.repository}:${img.tag}` : img.repository;
+      if (containerImgTag === fullTag || containerImgTag === img.repository) return true;
+    }
+    return false;
+  });
+  return matched.length > 0 ? matched : images;
+}
+
+function filterNetworksForContainer(
+  networks: DockerDetailResult["networks"],
+  container: NonNullable<DockerDetailResult["container"]>,
+): DockerDetailResult["networks"] {
+  const containerId = container.id;
+  const containerNetNames = new Set(container.networks.map((n) => n.name));
+
+  const matched = networks.filter((net) => {
+    if (containerId && net.container_ids?.some((cid) => cid === containerId || cid.startsWith(containerId) || containerId.startsWith(cid))) {
+      return true;
+    }
+    if (containerNetNames.has(net.name)) return true;
+    return false;
+  });
+  return matched.length > 0 ? matched : networks;
+}
+
+function filterVolumesForContainer(
+  volumes: DockerDetailResult["volumes"],
+  container: NonNullable<DockerDetailResult["container"]>,
+): DockerDetailResult["volumes"] {
+  // Docker mount `source` của named volume thường là mountpoint path
+  // (/var/lib/docker/volumes/<name>/_data) chứ KHÔNG phải tên volume.
+  // Ưu tiên field `name` (BE mới capture); fallback parse path; cuối cùng
+  // fallback so khớp trực tiếp source với volume name (data cũ).
+  const PATH_RE = /\/volumes\/([^/]+)\/_data\/?$/;
+  const names = new Set<string>();
+  for (const m of container.mounts) {
+    if ((m.type ?? "").toLowerCase() !== "volume") continue;
+    if (m.name) { names.add(m.name); continue; }
+    if (m.source) {
+      const match = PATH_RE.exec(m.source);
+      if (match) names.add(match[1]!);
+      else names.add(m.source);  // fallback: data cũ có thể đã đặt source=name
+    }
+  }
+  if (names.size === 0) return [];
+  return volumes.filter((v) => names.has(v.name));
 }
 
 function fmtBytes(n: number): string {

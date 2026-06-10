@@ -111,7 +111,7 @@ export function SoftwareLicenseFormPage() {
   return (
     <form onSubmit={onSubmit} className="max-w-4xl space-y-4" noValidate>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-900">{isEdit ? "Sửa license" : "Tạo license"}</h1>
+        <h1 className="text-2xl font-bold text-slate-900">{isEdit ? t("software_licenses.edit_btn") : t("software_licenses.create_btn")}</h1>
         <div className="flex gap-2">
           <Button type="button" variant="outline" onClick={() => navigate(-1)}>{t("common.cancel")}</Button>
           <Button type="submit" disabled={create.isPending || update.isPending}>{t("common.save")}</Button>
@@ -121,23 +121,23 @@ export function SoftwareLicenseFormPage() {
       {submitError && <Alert variant="destructive">{submitError}</Alert>}
 
       <Card>
-        <CardHeader><CardTitle>Định danh</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{t("common.section.identity")}</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label="Code" required error={errors.code}><Input disabled={isEdit} {...register("code")} /></Field>
-          <Field label="Tên" required error={errors.name}><Input {...register("name")} /></Field>
-          <Field label="Sản phẩm" required className="md:col-span-2" error={errors.product}>
+          <Field label={t("common.field.name")} required error={errors.name}><Input {...register("name")} /></Field>
+          <Field label={t("common.field.product")} required className="md:col-span-2" error={errors.product}>
             <Input {...register("product")} placeholder="Microsoft Office 365 E3" />
           </Field>
-          <Field label="Mô tả" className="md:col-span-2" error={errors.description}>
+          <Field label={t("common.field.description")} className="md:col-span-2" error={errors.description}>
             <Input {...register("description")} />
           </Field>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Thông tin license</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{t("software_licenses.section.info")}</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Field label="Loại" required error={errors.licenseType}>
+          <Field label={t("common.field.type")} required error={errors.licenseType}>
             <SelectInput {...register("licenseType")} options={LICENSE_TYPES} />
           </Field>
           <Field label="Publisher" error={errors.publisher}><Input {...register("publisher")} /></Field>
@@ -157,7 +157,7 @@ export function SoftwareLicenseFormPage() {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Thời hạn + chi phí</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{t("software_licenses.section.validity_cost")}</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Field label="Purchase date" error={errors.purchaseDate}><Input type="date" {...register("purchaseDate")} /></Field>
           <Field label="Activation date" error={errors.activationDate}><Input type="date" {...register("activationDate")} /></Field>
@@ -174,11 +174,11 @@ export function SoftwareLicenseFormPage() {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Phân loại</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{t("common.section.classification")}</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Field label="Trạng thái"><SelectInput {...register("status")} options={STATUS_OPTIONS} /></Field>
-          <Field label="Môi trường"><SelectInput {...register("environment")} options={ENV_OPTIONS} allowBlank /></Field>
-          <Field label="Mức quan trọng"><SelectInput {...register("businessCriticality")} options={CRIT_OPTIONS} allowBlank /></Field>
+          <Field label={t("common.field.status")}><SelectInput {...register("status")} options={STATUS_OPTIONS} /></Field>
+          <Field label={t("common.field.environment")}><SelectInput {...register("environment")} options={ENV_OPTIONS} allowBlank /></Field>
+          <Field label={t("common.field.criticality")}><SelectInput {...register("businessCriticality")} options={CRIT_OPTIONS} allowBlank /></Field>
           <Field label="Vendor" error={errors.vendor}><Input {...register("vendor")} /></Field>
           <Field label="Tech owner">
             <Controller control={control} name="technicalOwnerId"

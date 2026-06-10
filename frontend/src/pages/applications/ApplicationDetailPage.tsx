@@ -1,6 +1,6 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, Network, Pencil, Trash2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
@@ -35,6 +35,12 @@ export function ApplicationDetailPage() {
           <code className="text-sm text-slate-500">{a.code}</code>
         </div>
         <div className="flex gap-2">
+          <Link to={`/inventory/dependency-graph/application/${a.id}`}>
+            <Button variant="outline">
+              <Network className="h-4 w-4 mr-1" />
+              {t("nav.dependency_graph")}
+            </Button>
+          </Link>
           <Link to={`/inventory/applications/${a.id}/edit`}>
             <Button variant="outline"><Pencil className="h-4 w-4 mr-1" />{t("common.edit")}</Button>
           </Link>
@@ -65,6 +71,12 @@ export function ApplicationDetailPage() {
           [t("applications.license_expiry"), a.licenseExpiryDate],
           [t("applications.user_count"), a.userCount],
           [t("applications.department"), a.department],
+        ]} />
+        <Section title={t("applications.deployment.title")} fields={[
+          [t("applications.deployment.host_label"), a.host],
+          [t("applications.deployment.port_label"), a.port],
+          [t("applications.deployment.container_name_label"), a.containerName],
+          [t("applications.deployment.install_path_label"), a.installPath],
         ]} />
       </div>
 

@@ -110,7 +110,7 @@ export function SslCertificateFormPage() {
   return (
     <form onSubmit={onSubmit} className="max-w-4xl space-y-4" noValidate>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-900">{isEdit ? "Sửa chứng chỉ SSL" : "Tạo chứng chỉ SSL"}</h1>
+        <h1 className="text-2xl font-bold text-slate-900">{isEdit ? t("ssl_certificates.edit_btn") : t("ssl_certificates.create_btn")}</h1>
         <div className="flex gap-2">
           <Button type="button" variant="outline" onClick={() => navigate(-1)}>{t("common.cancel")}</Button>
           <Button type="submit" disabled={create.isPending || update.isPending}>{t("common.save")}</Button>
@@ -120,10 +120,10 @@ export function SslCertificateFormPage() {
       {submitError && <Alert variant="destructive">{submitError}</Alert>}
 
       <Card>
-        <CardHeader><CardTitle>Định danh</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{t("common.section.identity")}</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label="Code" required error={errors.code}><Input disabled={isEdit} {...register("code")} /></Field>
-          <Field label="Tên" required error={errors.name}><Input {...register("name")} /></Field>
+          <Field label={t("common.field.name")} required error={errors.name}><Input {...register("name")} /></Field>
           <Field label="Common Name (CN)" required error={errors.commonName}>
             <Input {...register("commonName")} placeholder="*.fpt.com.vn" />
           </Field>
@@ -135,7 +135,7 @@ export function SslCertificateFormPage() {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Thông tin chứng chỉ</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{t("ssl_certificates.section.cert_info")}</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Field label="Valid from" error={errors.validFrom}><Input type="date" {...register("validFrom")} /></Field>
           <Field label="Valid to" required error={errors.validTo}><Input type="date" {...register("validTo")} /></Field>
@@ -159,21 +159,21 @@ export function SslCertificateFormPage() {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Renewal + Phân loại</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{t("ssl_certificates.section.renewal_classification")}</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Field label="Auto-renew">
             <label className="flex items-center gap-2 mt-2">
               <input type="checkbox" {...register("autoRenew")} className="rounded" />
-              <span className="text-sm">Tự động gia hạn</span>
+              <span className="text-sm">{t("ssl_certificates.auto_renew")}</span>
             </label>
           </Field>
           <Field label="Renewal provider" error={errors.renewalProvider}>
             <Input {...register("renewalProvider")} placeholder="Let's Encrypt, DigiCert..." />
           </Field>
           <Field label="Vendor" error={errors.vendor}><Input {...register("vendor")} /></Field>
-          <Field label="Trạng thái"><SelectInput {...register("status")} options={STATUS_OPTIONS} /></Field>
-          <Field label="Môi trường"><SelectInput {...register("environment")} options={ENV_OPTIONS} allowBlank /></Field>
-          <Field label="Mức quan trọng"><SelectInput {...register("businessCriticality")} options={CRIT_OPTIONS} allowBlank /></Field>
+          <Field label={t("common.field.status")}><SelectInput {...register("status")} options={STATUS_OPTIONS} /></Field>
+          <Field label={t("common.field.environment")}><SelectInput {...register("environment")} options={ENV_OPTIONS} allowBlank /></Field>
+          <Field label={t("common.field.criticality")}><SelectInput {...register("businessCriticality")} options={CRIT_OPTIONS} allowBlank /></Field>
           <Field label="Tech owner">
             <Controller control={control} name="technicalOwnerId"
               render={({ field }) => <UserSelect value={field.value} onChange={field.onChange} />} />

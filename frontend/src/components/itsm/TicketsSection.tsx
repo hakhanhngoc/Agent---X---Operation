@@ -153,7 +153,7 @@ export function TicketsSection({ ciId, ciCode, ciName }: Props) {
             ))}
           </select>
           <Input value={externalId} onChange={(e) => setExternalId(e.target.value)}
-                 placeholder="External ID (vd: OPS-123 hoặc sys_id)" />
+                 placeholder={t("itsm.external_id_placeholder")} />
           <div className="flex justify-end gap-2">
             <Button size="sm" variant="ghost" onClick={reset}>{t("common.cancel")}</Button>
             <Button size="sm" onClick={onLink} disabled={!configId || !externalId.trim()}>

@@ -1,6 +1,7 @@
 package vn.fpt.agentx.inventory.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -12,20 +13,28 @@ import vn.fpt.agentx.inventory.dto.CiSearchFilter;
 import vn.fpt.agentx.inventory.dto.application.CiApplicationRequest;
 import vn.fpt.agentx.inventory.dto.application.CiApplicationResponse;
 import vn.fpt.agentx.inventory.entity.CiApplication;
+import vn.fpt.agentx.inventory.entity.CiRelationship;
+import vn.fpt.agentx.inventory.entity.CiServer;
 import vn.fpt.agentx.inventory.repository.CiApplicationRepository;
+import vn.fpt.agentx.inventory.repository.CiRelationshipRepository;
 import vn.fpt.agentx.inventory.repository.CiRepository;
+import vn.fpt.agentx.inventory.repository.CiServerRepository;
 import vn.fpt.agentx.inventory.repository.CiSpecifications;
 
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class CiApplicationService {
 
     private final CiApplicationRepository repo;
     private final CiRepository ciRepo;
     private final TagService tagService;
+    private final CiServerRepository serverRepo;
+    private final CiRelationshipRepository relationshipRepo;
 
     @Transactional(readOnly = true)
     public Page<CiApplicationResponse> search(CiSearchFilter filter, Pageable pageable) {
@@ -48,6 +57,14 @@ public class CiApplicationService {
                 .orElseThrow(() -> ResourceNotFoundException.byId("application", id));
     }
 
+    /** Entity (chưa map sang Response) — dùng cho ApplicationHealthCheckController
+     *  cần đọc field nội bộ như url/host/port. */
+    @Transactional(readOnly = true)
+    public CiApplication getEntity(Long id) {
+        return repo.findByIdAndDeletedAtIsNull(id)
+                .orElseThrow(() -> ResourceNotFoundException.byId("application", id));
+    }
+
     @Transactional
     public CiApplicationResponse create(CiApplicationRequest req) {
         if (ciRepo.existsByCodeAndDeletedAtIsNull(req.code())) {
@@ -57,7 +74,9 @@ public class CiApplicationService {
         a.setCode(req.code());
         applyAll(a, req, true);
         if (req.tags() != null) a.setTags(tagService.resolveOrCreate(req.tags()));
-        return CiApplicationResponse.from(repo.save(a));
+        CiApplication saved = repo.save(a);
+        ensureRunsOnRelationship(saved);
+        return CiApplicationResponse.from(saved);
     }
 
     @Transactional
@@ -66,7 +85,51 @@ public class CiApplicationService {
                 .orElseThrow(() -> ResourceNotFoundException.byId("application", id));
         applyAll(a, req, false);
         if (req.tags() != null) a.setTags(tagService.resolveOrCreate(req.tags()));
-        return CiApplicationResponse.from(repo.save(a));
+        CiApplication saved = repo.save(a);
+        ensureRunsOnRelationship(saved);
+        return CiApplicationResponse.from(saved);
+    }
+
+    /**
+     * Nếu application có host khớp với 1 CiServer trong CMDB → tự tạo
+     * relationship RUNS_ON (app → server). Idempotent: nếu đã tồn tại thì bỏ qua.
+     * Khi host khớp nhiều server (vd same IP) → chỉ link server đầu tiên (deterministic by id).
+     */
+    private void ensureRunsOnRelationship(CiApplication app) {
+        String host = app.getHost();
+        if (host == null || host.isBlank()) return;
+
+        List<CiServer> matches = serverRepo.findByHostnameOrFqdn(host);
+        if (matches.isEmpty()) {
+            matches = serverRepo.findByIp(host);
+        }
+        if (matches.isEmpty()) return;
+
+        Long serverId = matches.stream()
+                .map(CiServer::getId)
+                .filter(id -> !id.equals(app.getId()))
+                .sorted()
+                .findFirst()
+                .orElse(null);
+        if (serverId == null) return;
+
+        if (relationshipRepo.findBySourceCiIdAndTargetCiIdAndRelationshipType(
+                app.getId(), serverId, "RUNS_ON").isPresent()) {
+            return;
+        }
+        try {
+            CiRelationship r = new CiRelationship();
+            r.setSourceCiId(app.getId());
+            r.setTargetCiId(serverId);
+            r.setRelationshipType("RUNS_ON");
+            r.setDescription("Auto-created from application host=" + host);
+            r.setCreatedAt(Instant.now());
+            relationshipRepo.save(r);
+            log.info("auto_runs_on_created app={} server={} host={}", app.getId(), serverId, host);
+        } catch (org.springframework.dao.DataIntegrityViolationException ex) {
+            // Race condition — another transaction beat us to it. Safe to ignore.
+            log.debug("auto_runs_on_race app={} server={}", app.getId(), serverId);
+        }
     }
 
     @Transactional
@@ -107,5 +170,20 @@ public class CiApplicationService {
         if (r.licenseExpiryDate() != null) a.setLicenseExpiryDate(r.licenseExpiryDate());
         if (r.licenseCost() != null) a.setLicenseCost(r.licenseCost());
         if (r.department() != null) a.setDepartment(r.department());
+
+        // Deployment identity (V15 + V16) — phục vụ Inventory Discovery 4-key match.
+        // Cho phép clear bằng cách gửi chuỗi rỗng (treat "" như null).
+        if (r.host() != null) a.setHost(r.host().isBlank() ? null : r.host());
+        if (r.port() != null) a.setPort(r.port());
+        if (r.installPath() != null) a.setInstallPath(r.installPath().isBlank() ? null : r.installPath());
+        if (r.containerName() != null) a.setContainerName(r.containerName().isBlank() ? null : r.containerName());
+
+        // Health check (V17) — Application Agent profile + JSONB config.
+        if (r.healthCheckProfile() != null) {
+            a.setHealthCheckProfile(r.healthCheckProfile().isBlank() ? null : r.healthCheckProfile());
+        }
+        if (r.healthCheckConfig() != null) {
+            a.setHealthCheckConfig(new HashMap<>(r.healthCheckConfig()));
+        }
     }
 }

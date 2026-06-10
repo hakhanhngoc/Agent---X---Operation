@@ -6,6 +6,8 @@ import type {
   CiServerCreateRequest,
   CiServerUpdateRequest,
   CiSearchFilter,
+  DiscoveredApp,
+  DiscoveryMatchResponse,
   DockerDetailResult,
   ServerProbeRequest,
   ServerProbeResult,
@@ -103,6 +105,18 @@ export const serverApi = {
     const { data } = await apiClient.post<AppScanResult>(`${BASE}/${id}/scan-apps`, undefined, {
       timeout: 60_000,
     });
+    return data;
+  },
+
+  // Match discovered apps với CI có sẵn trong CMDB.
+  // Sprint A: chỉ match DATABASE kind theo (engine, port, host). Non-DATABASE
+  // kind sẽ trả null match (Sprint B sẽ mở rộng).
+  matchDiscovered: async (id: number, apps: DiscoveredApp[]) => {
+    const { data } = await apiClient.post<DiscoveryMatchResponse>(
+      `${BASE}/${id}/match-discovered`,
+      { apps },
+      { timeout: 30_000 }
+    );
     return data;
   },
 

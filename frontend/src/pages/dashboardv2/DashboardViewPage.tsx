@@ -13,7 +13,7 @@ export function DashboardViewPage() {
   const navigate = useNavigate();
   const { data, isLoading, error } = useDashboardDetail(id ? Number(id) : undefined);
 
-  if (isLoading) return <div className="text-sm text-slate-500">Đang tải…</div>;
+  if (isLoading) return <div className="text-sm text-slate-500">{t("common.loading")}</div>;
   if (error) return <Alert variant="destructive">{String(error)}</Alert>;
   if (!data) return null;
 

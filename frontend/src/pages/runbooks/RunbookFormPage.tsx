@@ -78,35 +78,35 @@ export function RunbookFormPage() {
 
       <form onSubmit={onSubmit} className="space-y-3 bg-white border border-slate-200 rounded-md p-4">
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Mã" required>
+          <Field label={t("runbooks.field_code")} required>
             <Input value={code} onChange={(e) => setCode(e.target.value)} disabled={isEdit} />
           </Field>
-          <Field label="Áp dụng cho CI type">
+          <Field label={t("runbooks.field_resource_type")}>
             <SelectInput
               value={resourceType}
               onChange={(e) => setResourceType(e.target.value)}
               options={RESOURCE_TYPES as unknown as readonly string[]}
             />
           </Field>
-          <Field label="Tiêu đề" required className="col-span-2">
+          <Field label={t("runbooks.field_title")} required className="col-span-2">
             <Input value={title} onChange={(e) => setTitle(e.target.value)} />
           </Field>
-          <Field label="Tags (cách nhau dấu phẩy)" className="col-span-2">
+          <Field label={t("runbooks.field_tags")} className="col-span-2">
             <Input value={tagsStr} onChange={(e) => setTagsStr(e.target.value)} placeholder="server, down, infra" />
           </Field>
-          <Field label="Nội dung (Markdown)" required className="col-span-2">
+          <Field label={t("runbooks.field_body")} required className="col-span-2">
             <textarea
               value={body}
               onChange={(e) => setBody(e.target.value)}
               rows={20}
               className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-mono"
-              placeholder="## Bước 1 — Verify&#10;- Check ABC&#10;- Run command XYZ"
+              placeholder={t("runbooks.body_placeholder")}
             />
           </Field>
         </div>
 
         {(!code.trim() || !title.trim() || !body.trim()) && (
-          <Alert>Cần nhập mã, tiêu đề và nội dung.</Alert>
+          <Alert>{t("runbooks.fields_required")}</Alert>
         )}
 
         <div className="flex justify-end gap-2">

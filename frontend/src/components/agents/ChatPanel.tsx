@@ -8,6 +8,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   AlertTriangle,
   Bot,
@@ -41,14 +42,14 @@ interface ChatPanelProps {
   canRunCheck: boolean;
 }
 
-const INITIAL_HINTS = [
-  "Chạy health check cho server này",
-  "CPU server đang thế nào?",
-  "Có issue gì nghiêm trọng không?",
-  "Giải thích các recommendation",
-];
-
 export function ChatPanel({ context, onRunCheck, canRunCheck }: ChatPanelProps) {
+  const { t } = useTranslation();
+  const initialHints = useMemo(() => [
+    t("agents.chat.suggestion.run_health"),
+    t("agents.chat.suggestion.cpu_status"),
+    t("agents.chat.suggestion.severity_check"),
+    t("agents.chat.suggestion.explain_recs"),
+  ], [t]);
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<DisplayMessage[]>([]);
@@ -108,7 +109,7 @@ export function ChatPanel({ context, onRunCheck, canRunCheck }: ChatPanelProps) 
             ...prev,
             {
               role: "system",
-              content: "⚡ Đang trigger health check theo yêu cầu…",
+              content: t("agents.chat.triggering_health"),
               timestamp: Date.now(),
             },
           ]);
@@ -118,8 +119,7 @@ export function ChatPanel({ context, onRunCheck, canRunCheck }: ChatPanelProps) 
             ...prev,
             {
               role: "system",
-              content:
-                "Không thể trigger health check — chưa chọn server hoặc server chưa cấu hình SSH credential.",
+              content: t("agents.chat.cannot_trigger"),
               timestamp: Date.now(),
             },
           ]);
@@ -131,7 +131,7 @@ export function ChatPanel({ context, onRunCheck, canRunCheck }: ChatPanelProps) 
         ...prev,
         {
           role: "system",
-          content: `Lỗi gọi chat: ${errMsg}`,
+          content: t("agents.chat.error_calling", { error: errMsg }),
           timestamp: Date.now(),
         },
       ]);
@@ -148,8 +148,8 @@ export function ChatPanel({ context, onRunCheck, canRunCheck }: ChatPanelProps) 
       <button
         onClick={() => setOpen(true)}
         className="fixed bottom-6 right-6 z-40 h-14 w-14 rounded-full bg-cyan-600 hover:bg-cyan-700 text-white shadow-lg flex items-center justify-center transition-colors"
-        title="Chat với Agent"
-        aria-label="Mở chat với Agent"
+        title={t("agents.chat.title")}
+        aria-label={t("agents.chat.open_aria")}
       >
         <MessageCircle className="h-6 w-6" />
       </button>
@@ -165,17 +165,17 @@ export function ChatPanel({ context, onRunCheck, canRunCheck }: ChatPanelProps) 
             <Bot className="h-4 w-4 text-cyan-600" />
           </div>
           <div>
-            <div className="text-sm font-semibold text-slate-900">Chat với Agent</div>
+            <div className="text-sm font-semibold text-slate-900">{t("agents.chat.title")}</div>
             <div className="text-[10px] text-slate-500 flex items-center gap-1">
               <ShieldOff className="h-2.5 w-2.5" />
-              Read-only · mọi mutation bị chặn
+              {t("agents.chat.read_only_banner")}
             </div>
           </div>
         </div>
         <button
           onClick={() => setOpen(false)}
           className="p-1 hover:bg-slate-200 rounded text-slate-500"
-          aria-label="Đóng"
+          aria-label={t("agents.chat.close_aria")}
         >
           <X className="h-4 w-4" />
         </button>
@@ -199,7 +199,7 @@ export function ChatPanel({ context, onRunCheck, canRunCheck }: ChatPanelProps) 
             <div className="mb-3">Bắt đầu cuộc trò chuyện với Agent.</div>
             <div className="text-[10px] text-slate-400 mb-2">Gợi ý:</div>
             <div className="flex flex-wrap gap-1.5 justify-center">
-              {INITIAL_HINTS.map((h) => (
+              {initialHints.map((h) => (
                 <button
                   key={h}
                   onClick={() => sendMessage(h)}
@@ -243,7 +243,7 @@ export function ChatPanel({ context, onRunCheck, canRunCheck }: ChatPanelProps) 
         <Input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Hỏi Agent về server hoặc yêu cầu health check…"
+          placeholder={t("agents.chat.input_placeholder")}
           disabled={chatMut.isPending}
           className="flex-1 text-sm"
         />

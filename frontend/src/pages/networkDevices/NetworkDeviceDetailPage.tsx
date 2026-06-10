@@ -55,31 +55,31 @@ export function NetworkDeviceDetailPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <DetailSection title="Định danh" fields={[
-          ["Loại thiết bị", d.deviceType],
+        <DetailSection title={t("common.section.identity")} fields={[
+          [t("network_devices.device_type"), d.deviceType],
           ["Vendor", d.vendor],
           ["Model", d.model],
           ["Serial", d.serialNumber],
-          ["Mô tả", d.description],
+          [t("common.field.description"), d.description],
         ]} />
-        <DetailSection title="Thông số kỹ thuật" fields={[
+        <DetailSection title={t("network_devices.section.device_info")} fields={[
           ["Mgmt IP", d.mgmtIp],
           ["Mgmt VLAN", d.mgmtVlan],
-          ["Số port", d.portCount],
+          [t("network_devices.port_count"), d.portCount],
           ["Firmware", d.firmwareVersion],
           ["License tier", d.licenseTier],
           ["Power (W)", d.powerWatts],
         ]} />
-        <DetailSection title="Vị trí" fields={[
+        <DetailSection title={t("common.field.location")} fields={[
           ["Location", d.location],
           ["Rack", d.rack],
           ["U position", d.rackUnit],
           ["Install date", d.installDate],
         ]} />
-        <DetailSection title="Phân loại" fields={[
-          ["Trạng thái", d.status],
-          ["Môi trường", d.environment],
-          ["Mức quan trọng", d.businessCriticality],
+        <DetailSection title={t("common.section.classification")} fields={[
+          [t("common.field.status"), d.status],
+          [t("common.field.environment"), d.environment],
+          [t("common.field.criticality"), d.businessCriticality],
           ["Tags", d.tags?.join(", ") ?? "—"],
         ]} />
       </div>
@@ -87,10 +87,10 @@ export function NetworkDeviceDetailPage() {
       <Card>
         <CardHeader><CardTitle className="text-base">Audit</CardTitle></CardHeader>
         <CardContent className="text-sm space-y-1">
-          <div>Tạo lúc: <code>{d.createdAt}</code></div>
-          <div>Cập nhật lúc: <code>{d.updatedAt}</code></div>
+          <div>{t("common.created_at")}: <code>{d.createdAt}</code></div>
+          <div>{t("common.updated_at")}: <code>{d.updatedAt}</code></div>
           <Link to={`/audit?entityType=ci_network_device&entityId=${d.id}`} className="text-slate-900 underline mt-2 inline-block">
-            Xem lịch sử
+            {t("common.view_history")}
           </Link>
         </CardContent>
       </Card>

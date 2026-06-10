@@ -187,6 +187,22 @@ public class CiServerService {
     }
 
     /**
+     * Trả danh sách identifier hosts của server (ipPrivate, ipPublic, hostname) —
+     * filter null, deduplicate. Dùng cho /inventory/discovery match-discovered
+     * để tìm CI DB có host khớp với 1 trong các IPs/hostname của server scan.
+     */
+    @Transactional(readOnly = true)
+    public java.util.List<String> getServerHosts(Long id) {
+        CiServer s = repo.findByIdAndDeletedAtIsNull(id)
+                .orElseThrow(() -> ResourceNotFoundException.byId("server", id));
+        java.util.LinkedHashSet<String> hosts = new java.util.LinkedHashSet<>();
+        if (s.getIpPrivate() != null && !s.getIpPrivate().isBlank()) hosts.add(s.getIpPrivate());
+        if (s.getIpPublic() != null && !s.getIpPublic().isBlank()) hosts.add(s.getIpPublic());
+        if (s.getHostname() != null && !s.getHostname().isBlank()) hosts.add(s.getHostname());
+        return new java.util.ArrayList<>(hosts);
+    }
+
+    /**
      * Build {@link ServerHealthSshConfig} dùng cho Health Check Agent.
      * Trả null nếu CI chưa cấu hình đầy đủ.
      */

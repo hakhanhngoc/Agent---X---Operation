@@ -105,17 +105,17 @@ export function MonitoringSourceFormPage() {
           <Field label="Code" required>
             <Input value={code} onChange={(e) => setCode(e.target.value)} disabled={isEdit} />
           </Field>
-          <Field label="Tên" required>
+          <Field label={t("common.field.name")} required>
             <Input value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
-          <Field label="Loại" required>
+          <Field label={t("common.field.type")} required>
             <SelectInput value={type} onChange={(e) => setType(e.target.value as MonitoringSourceType)} options={TYPES as unknown as readonly string[]} />
           </Field>
           <Field label="Base URL" required>
             <Input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)}
                    placeholder={type === "ZABBIX" ? "http://zabbix.local/" : "http://prom.local:9090/"} />
           </Field>
-          <Field label={`Auth token ${existing?.hasAuthToken ? "(đang có — trống = giữ nguyên)" : ""}`} className="col-span-2">
+          <Field label={`Auth token ${existing?.hasAuthToken ? t("monitoring.has_secret_hint") : ""}`} className="col-span-2">
             <Input type="password" value={authToken} onChange={(e) => setAuthToken(e.target.value)}
                    placeholder={type === "ZABBIX" ? "Zabbix API token (Bearer)" : "Prometheus bearer token"} />
           </Field>
@@ -124,12 +124,12 @@ export function MonitoringSourceFormPage() {
               <Field label="Username (basic auth)">
                 <Input value={username} onChange={(e) => setUsername(e.target.value)} />
               </Field>
-              <Field label={`Password ${existing?.hasPassword ? "(đang có)" : ""}`}>
+              <Field label={`Password ${existing?.hasPassword ? t("monitoring.has_secret_short") : ""}`}>
                 <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
               </Field>
             </>
           )}
-          <Field label="Poll interval (giây)">
+          <Field label={t("monitoring.poll_interval_label")}>
             <Input type="number" value={pollInterval}
                    onChange={(e) => setPollInterval(Number(e.target.value))} min={10} max={3600} />
           </Field>

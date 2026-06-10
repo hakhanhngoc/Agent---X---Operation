@@ -73,6 +73,9 @@ import { ItsmConfigFormPage } from "@/pages/itsm/ItsmConfigFormPage";
 import { AgentOrchestrationsPage } from "@/pages/agents/AgentOrchestrationsPage";
 import { ServerAgentPage } from "@/pages/agents/ServerAgentPage";
 import { DatabaseAgentPage } from "@/pages/agents/DatabaseAgentPage";
+import { ApplicationAgentPage } from "@/pages/agents/ApplicationAgentPage";
+import { RedisAgentPage } from "@/pages/agents/RedisAgentPage";
+import { KafkaAgentPage } from "@/pages/agents/KafkaAgentPage";
 import { ServiceListPage } from "@/pages/services/ServiceListPage";
 import { ServiceDetailPage } from "@/pages/services/ServiceDetailPage";
 import { ServiceFormPage } from "@/pages/services/ServiceFormPage";
@@ -170,6 +173,9 @@ export const router = createBrowserRouter([
           { path: "/agents", element: <AgentOrchestrationsPage /> },
           { path: "/agents/server", element: <ServerAgentPage /> },
           { path: "/agents/database", element: <DatabaseAgentPage /> },
+          { path: "/agents/application", element: <ApplicationAgentPage /> },
+          { path: "/agents/redis", element: <RedisAgentPage /> },
+          { path: "/agents/kafka", element: <KafkaAgentPage /> },
 
           { path: "/runbooks", element: <RunbookListPage /> },
           { path: "/runbooks/new", element: <RunbookFormPage /> },

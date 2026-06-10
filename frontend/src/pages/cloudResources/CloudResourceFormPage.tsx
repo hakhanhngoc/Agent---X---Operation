@@ -106,7 +106,7 @@ export function CloudResourceFormPage() {
   return (
     <form onSubmit={onSubmit} className="max-w-4xl space-y-4" noValidate>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-900">{isEdit ? "Sửa cloud resource" : "Tạo cloud resource"}</h1>
+        <h1 className="text-2xl font-bold text-slate-900">{isEdit ? t("cloud_resources.edit_btn") : t("cloud_resources.create_btn")}</h1>
         <div className="flex gap-2">
           <Button type="button" variant="outline" onClick={() => navigate(-1)}>{t("common.cancel")}</Button>
           <Button type="submit" disabled={create.isPending || update.isPending}>{t("common.save")}</Button>
@@ -116,23 +116,23 @@ export function CloudResourceFormPage() {
       {submitError && <Alert variant="destructive">{submitError}</Alert>}
 
       <Card>
-        <CardHeader><CardTitle>Định danh</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{t("common.section.identity")}</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label="Code" required error={errors.code}><Input disabled={isEdit} {...register("code")} /></Field>
-          <Field label="Tên" required error={errors.name}><Input {...register("name")} /></Field>
-          <Field label="Mô tả" className="md:col-span-2" error={errors.description}>
+          <Field label={t("common.field.name")} required error={errors.name}><Input {...register("name")} /></Field>
+          <Field label={t("common.field.description")} className="md:col-span-2" error={errors.description}>
             <Input {...register("description")} />
           </Field>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Cloud resource</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{t("cloud_resources.section.info")}</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Field label="Provider" required error={errors.provider}>
             <SelectInput {...register("provider")} options={PROVIDERS} />
           </Field>
-          <Field label="Resource kind" required error={errors.resourceKind}>
+          <Field label={t("cloud_resources.resource_kind")} required error={errors.resourceKind}>
             <Input {...register("resourceKind")} placeholder="EC2, S3, RDS, AKS..." />
           </Field>
           <Field label="Region" error={errors.region}>
@@ -156,11 +156,11 @@ export function CloudResourceFormPage() {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Phân loại</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{t("common.section.classification")}</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Field label="Trạng thái"><SelectInput {...register("status")} options={STATUS_OPTIONS} /></Field>
-          <Field label="Môi trường"><SelectInput {...register("environment")} options={ENV_OPTIONS} allowBlank /></Field>
-          <Field label="Mức quan trọng"><SelectInput {...register("businessCriticality")} options={CRIT_OPTIONS} allowBlank /></Field>
+          <Field label={t("common.field.status")}><SelectInput {...register("status")} options={STATUS_OPTIONS} /></Field>
+          <Field label={t("common.field.environment")}><SelectInput {...register("environment")} options={ENV_OPTIONS} allowBlank /></Field>
+          <Field label={t("common.field.criticality")}><SelectInput {...register("businessCriticality")} options={CRIT_OPTIONS} allowBlank /></Field>
           <Field label="Tech owner">
             <Controller control={control} name="technicalOwnerId"
               render={({ field }) => <UserSelect value={field.value} onChange={field.onChange} />} />

@@ -26,7 +26,7 @@ export function AuthProvidersPage() {
 
   const onDelete = async (p: AuthProvider) => {
     if (p.code === "LOCAL") {
-      toast.error("Không thể xoá LOCAL provider");
+      toast.error(t("auth_providers.cannot_delete_local"));
       return;
     }
     if (!confirm(t("common.confirm_delete", { name: p.displayName }))) return;
@@ -63,7 +63,7 @@ export function AuthProvidersPage() {
       <p className="text-sm text-slate-600">{t("auth_providers.help")}</p>
 
       <Alert>
-        SAML/LDAP/OIDC chỉ là scaffold ở pilot. Phase 9.5 sẽ implement Spring Security SAML2 + ldaptive bind. Hiện tại chỉ LOCAL hoạt động.
+        {t("auth_providers.scaffold_warning")}
       </Alert>
 
       {error && <Alert variant="destructive">{String(error)}</Alert>}
@@ -73,8 +73,8 @@ export function AuthProvidersPage() {
           <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
               <th className="text-left px-3 py-2 font-medium text-slate-700">Code</th>
-              <th className="text-left px-3 py-2 font-medium text-slate-700">Tên hiển thị</th>
-              <th className="text-center px-3 py-2 font-medium text-slate-700">Loại</th>
+              <th className="text-left px-3 py-2 font-medium text-slate-700">{t("auth_providers.col_display_name")}</th>
+              <th className="text-center px-3 py-2 font-medium text-slate-700">{t("auth_providers.col_type")}</th>
               <th className="text-center px-3 py-2 font-medium text-slate-700">Enabled</th>
               <th className="text-left px-3 py-2 font-medium text-slate-700">Endpoint</th>
               <th className="px-3 py-2 w-40"></th>
@@ -114,7 +114,7 @@ export function AuthProvidersPage() {
               </tr>
             ))}
             {providers.length === 0 && (
-              <tr><td colSpan={6} className="text-center text-sm text-slate-400 py-6">Chưa có provider nào</td></tr>
+              <tr><td colSpan={6} className="text-center text-sm text-slate-400 py-6">{t("auth_providers.no_provider")}</td></tr>
             )}
           </tbody>
         </table>

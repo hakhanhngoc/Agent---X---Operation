@@ -13,6 +13,7 @@ import {
   Server,
 } from "lucide-react";
 import type { ComponentType } from "react";
+import { useTranslation } from "react-i18next";
 import { Alert } from "@/components/ui/Alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import type {
@@ -243,14 +244,15 @@ export function HealthReportView({ report }: { report: ServerHealthReport }) {
 }
 
 function LlmUsageBadge({ usage }: { usage: LlmUsage }) {
+  const { t } = useTranslation();
   if (usage.skipped) {
     const label =
       usage.skip_reason === "llm_disabled"
         ? "LLM disabled"
         : usage.skip_reason === "all_retries_failed"
-        ? "LLM lỗi · fallback"
+        ? t("agents.report.llm_error_fallback")
         : usage.skip_reason === "unreachable"
-        ? "Skip — server unreachable"
+        ? t("agents.report.skip_unreachable")
         : "LLM skipped";
     return (
       <span className="text-[10px] font-normal text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">
@@ -271,6 +273,7 @@ function LlmUsageBadge({ usage }: { usage: LlmUsage }) {
 }
 
 function LlmUsageCard({ usage }: { usage: LlmUsage }) {
+  const { t } = useTranslation();
   return (
     <Card>
       <CardHeader>
@@ -308,7 +311,7 @@ function LlmUsageCard({ usage }: { usage: LlmUsage }) {
               highlight
             />
             <UsageStat
-              label="Ước tính"
+              label={t("agents.report.estimated_cost")}
               value={
                 usage.estimated_cost_usd != null
                   ? `$${usage.estimated_cost_usd.toFixed(5)}`

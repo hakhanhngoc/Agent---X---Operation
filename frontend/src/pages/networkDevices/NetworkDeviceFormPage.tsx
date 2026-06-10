@@ -114,7 +114,7 @@ export function NetworkDeviceFormPage() {
     <form onSubmit={onSubmit} className="max-w-4xl space-y-4" noValidate>
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-slate-900">
-          {isEdit ? "Sửa thiết bị mạng" : "Tạo thiết bị mạng"}
+          {isEdit ? t("network_devices.edit_btn") : t("network_devices.create_btn")}
         </h1>
         <div className="flex gap-2">
           <Button type="button" variant="outline" onClick={() => navigate(-1)}>{t("common.cancel")}</Button>
@@ -125,24 +125,24 @@ export function NetworkDeviceFormPage() {
       {submitError && <Alert variant="destructive">{submitError}</Alert>}
 
       <Card>
-        <CardHeader><CardTitle>Định danh</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{t("common.section.identity")}</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label="Code" required error={errors.code}>
             <Input disabled={isEdit} {...register("code")} />
           </Field>
-          <Field label="Tên" required error={errors.name}>
+          <Field label={t("common.field.name")} required error={errors.name}>
             <Input {...register("name")} />
           </Field>
-          <Field label="Mô tả" className="md:col-span-2" error={errors.description}>
+          <Field label={t("common.field.description")} className="md:col-span-2" error={errors.description}>
             <Input {...register("description")} />
           </Field>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Thông tin thiết bị</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{t("network_devices.section.device_info")}</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Field label="Loại thiết bị" required error={errors.deviceType}>
+          <Field label={t("network_devices.device_type")} required error={errors.deviceType}>
             <SelectInput {...register("deviceType")} options={DEVICE_TYPES} />
           </Field>
           <Field label="Vendor" error={errors.vendor}>
@@ -160,7 +160,7 @@ export function NetworkDeviceFormPage() {
           <Field label="Mgmt VLAN" error={errors.mgmtVlan}>
             <Input type="number" min={1} max={4094} {...register("mgmtVlan", { valueAsNumber: true })} />
           </Field>
-          <Field label="Số port" error={errors.portCount}>
+          <Field label={t("network_devices.port_count")} error={errors.portCount}>
             <Input type="number" min={1} {...register("portCount", { valueAsNumber: true })} />
           </Field>
           <Field label="Firmware" error={errors.firmwareVersion}>
@@ -173,9 +173,9 @@ export function NetworkDeviceFormPage() {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Vị trí + Phân loại</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{t("network_devices.section.location_classification")}</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Field label="Vị trí" error={errors.location}>
+          <Field label={t("common.field.location")} error={errors.location}>
             <Input {...register("location")} />
           </Field>
           <Field label="Rack" error={errors.rack}>
@@ -190,13 +190,13 @@ export function NetworkDeviceFormPage() {
           <Field label="Install date" error={errors.installDate}>
             <Input type="date" {...register("installDate")} />
           </Field>
-          <Field label="Trạng thái" error={errors.status}>
+          <Field label={t("common.field.status")} error={errors.status}>
             <SelectInput {...register("status")} options={STATUS_OPTIONS} />
           </Field>
-          <Field label="Môi trường" error={errors.environment}>
+          <Field label={t("common.field.environment")} error={errors.environment}>
             <SelectInput {...register("environment")} options={ENV_OPTIONS} allowBlank />
           </Field>
-          <Field label="Mức quan trọng" error={errors.businessCriticality}>
+          <Field label={t("common.field.criticality")} error={errors.businessCriticality}>
             <SelectInput {...register("businessCriticality")} options={CRIT_OPTIONS} allowBlank />
           </Field>
           <Field label="Tech owner">

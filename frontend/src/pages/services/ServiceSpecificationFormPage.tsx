@@ -128,13 +128,13 @@ export function ServiceSpecificationFormPage() {
           <Field label="Is bundle">
             <label className="flex items-center gap-2 h-10 cursor-pointer">
               <input type="checkbox" {...register("isBundle")} />
-              <span className="text-sm text-slate-600">Bao gồm nhiều spec con</span>
+              <span className="text-sm text-slate-600">{t("service_specs.bundle_hint")}</span>
             </label>
           </Field>
           <Field label="Active">
             <label className="flex items-center gap-2 h-10 cursor-pointer">
               <input type="checkbox" {...register("isActive")} />
-              <span className="text-sm text-slate-600">Hiển thị trong dropdown create Service</span>
+              <span className="text-sm text-slate-600">{t("service_specs.active_hint")}</span>
             </label>
           </Field>
         </CardContent>

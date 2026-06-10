@@ -52,27 +52,27 @@ export function IncidentNewPage() {
       </div>
 
       <form onSubmit={onSubmit} className="space-y-3 bg-white border border-slate-200 rounded-md p-4">
-        <Field label="Tiêu đề" required>
+        <Field label={t("incidents.field_title")} required>
           <Input value={title} onChange={(e) => setTitle(e.target.value)} required />
         </Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Mức độ" required>
+          <Field label={t("incidents.field_severity")} required>
             <SelectInput
               value={severity}
               onChange={(e) => setSeverity(e.target.value as IncidentSeverity)}
               options={SEVERITY_OPTIONS as unknown as readonly string[]}
             />
           </Field>
-          <Field label="CI nguồn (ID)">
+          <Field label={t("incidents.field_ci_source")}>
             <Input
               type="number"
               value={ciIdStr}
               onChange={(e) => setCiIdStr(e.target.value)}
-              placeholder="vd: 42 — để rule engine chạy"
+              placeholder={t("incidents.ci_id_placeholder")}
             />
           </Field>
         </div>
-        <Field label="Mô tả">
+        <Field label={t("incidents.field_description")}>
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -82,7 +82,7 @@ export function IncidentNewPage() {
         </Field>
 
         {!title.trim() && (
-          <Alert>Cần nhập tiêu đề.</Alert>
+          <Alert>{t("incidents.title_required")}</Alert>
         )}
 
         <div className="flex justify-end gap-2">

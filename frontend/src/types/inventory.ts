@@ -175,6 +175,14 @@ export interface CiApplicationBase {
   licenseExpiryDate?: string;
   licenseCost?: number;
   department?: string;
+  // ── Deployment identity (V15 + V16) ── 4-key Inventory Discovery match
+  host?: string;
+  port?: number;
+  installPath?: string;
+  containerName?: string;
+  // ── Health check (V17) ── profile + JSONB config cho Application Agent probe
+  healthCheckProfile?: string;
+  healthCheckConfig?: Record<string, unknown>;
 }
 
 export interface CiApplication extends CiApplicationBase {
@@ -383,6 +391,14 @@ export interface DiscoveredApp {
   service_name: string;     // Raw systemd / Windows service name
   version?: string;
   description?: string;
+  /** Port nghe socket TCP — best-effort từ scan (ss/netstat + PID lookup).
+   *  Null = scan không lấy được. BE dùng port để match với CiDatabase.port. */
+  port?: number;
+  /** Install path / exec path — Sprint B sẽ populate cho non-DATABASE app. Null ở Sprint A. */
+  install_path?: string;
+  /** Tên Docker container — chỉ set khi kind=CONTAINER. Field thứ 4 của match identity
+   *  phân biệt nhiều container cùng (host, port, install_path) khác container name. */
+  container_name?: string;
 }
 
 export interface AppScanResult {
@@ -390,6 +406,21 @@ export interface AppScanResult {
   os: "linux" | "windows";
   apps: DiscoveredApp[];
   warnings?: string[];
+}
+
+/** Match result cho 1 DiscoveredApp với CI có sẵn trong CMDB.
+ *  Tất cả field nullable: nếu ciId null → không match → cho user "Tạo mới".
+ *  Nếu có → hiển thị "Xem chi tiết" link tới viewUrl. */
+export interface DiscoveryMatch {
+  ciId: number | null;
+  ciType: string | null;     // "DATABASE" | "APPLICATION" (Sprint A: chỉ DATABASE)
+  code: string | null;
+  name: string | null;
+  viewUrl: string | null;
+}
+
+export interface DiscoveryMatchResponse {
+  matches: DiscoveryMatch[];  // align theo index với apps gửi đi
 }
 
 // ---------- Docker deep inspect (View detail) ----------
@@ -454,7 +485,8 @@ export interface DockerPortBinding {
 
 export interface DockerMount {
   type?: string;
-  source?: string;
+  name?: string;            // volume name (chỉ có với type="volume")
+  source?: string;          // với type=volume: mountpoint; với type=bind: host path
   destination?: string;
   mode?: string;
   rw?: boolean;

@@ -26,6 +26,7 @@ import {
   Zap,
 } from "lucide-react";
 import type { ComponentType, ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import type {
   ClusterStatus,
@@ -51,6 +52,7 @@ function Badge({ children, className }: { children: ReactNode; className?: strin
 }
 
 function ClusterStatusBanner({ status }: { status: ClusterStatus }) {
+  const { t } = useTranslation();
   const palette = {
     HEALTHY: { bg: "bg-emerald-50", text: "text-emerald-700", icon: CheckCircle2 },
     DEGRADED: { bg: "bg-amber-50", text: "text-amber-700", icon: AlertTriangle },
@@ -72,13 +74,13 @@ function ClusterStatusBanner({ status }: { status: ClusterStatus }) {
             {status.quorum_ok != null && (
               <>
                 {" · "}
-                Quorum: {status.quorum_ok ? "OK" : "MẤT"}
+                Quorum: {status.quorum_ok ? "OK" : t("agents.report.quorum_lost")}
               </>
             )}
             {status.data_loss_risk && (
               <>
                 {" · "}
-                <span className="font-semibold">⚠️ NGUY CƠ MẤT DỮ LIỆU</span>
+                <span className="font-semibold">{t("agents.report.data_loss_risk")}</span>
               </>
             )}
           </div>
@@ -237,6 +239,7 @@ function MysqlReplicationDetails({ my }: { my: Record<string, unknown> }) {
 }
 
 function GaleraDetails({ g }: { g: Record<string, unknown> }) {
+  const { t } = useTranslation();
   const nodes = (g.node_details as Array<Record<string, unknown>>) ?? [];
   return (
     <div className="space-y-1 text-xs">
@@ -247,7 +250,7 @@ function GaleraDetails({ g }: { g: Record<string, unknown> }) {
         {g.quorum_ok ? "(quorum OK)" : "(QUORUM LOST)"}
       </div>
       {Boolean(g.split_brain_detected) && (
-        <div className="font-bold text-red-700">⚠️ SPLIT-BRAIN PHÁT HIỆN</div>
+        <div className="font-bold text-red-700">{t("agents.report.split_brain_detected")}</div>
       )}
       {nodes.length > 0 && (
         <ul className="ml-4 list-disc text-slate-600">
@@ -386,6 +389,7 @@ function CorrelationsSection({
 }
 
 function RecommendationsSection({ recs }: { recs: DbRecommendation[] }) {
+  const { t } = useTranslation();
   if (recs.length === 0) return null;
   return (
     <Card>
@@ -407,18 +411,18 @@ function RecommendationsSection({ recs }: { recs: DbRecommendation[] }) {
                   <span className="text-[11px] text-slate-500">node: {r.target_node}</span>
                 )}
                 {r.requires_maintenance_window && (
-                  <Badge className="bg-amber-100 text-amber-700">cần MTW</Badge>
+                  <Badge className="bg-amber-100 text-amber-700">{t("agents.report.needs_mtw")}</Badge>
                 )}
               </div>
               <div className="mt-2 font-medium text-slate-900">{r.action}</div>
               <div className="mt-1 text-slate-600">
-                <span className="font-medium">Lý do: </span>{r.reason}
+                <span className="font-medium">{t("agents.report.reason_label")} </span>{r.reason}
               </div>
               <div className="mt-1 text-slate-600">
-                <span className="font-medium">Risk nếu làm: </span>{r.risk_if_done}
+                <span className="font-medium">{t("agents.report.risk_if_done_label")} </span>{r.risk_if_done}
               </div>
               <div className="mt-1 text-slate-600">
-                <span className="font-medium">Risk nếu KHÔNG làm: </span>{r.risk_if_not_done}
+                <span className="font-medium">{t("agents.report.risk_if_not_done_label")} </span>{r.risk_if_not_done}
               </div>
               {r.rollback_plan && (
                 <div className="mt-1 text-slate-600">

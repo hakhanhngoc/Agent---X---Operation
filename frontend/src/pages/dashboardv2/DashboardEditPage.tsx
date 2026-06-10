@@ -62,7 +62,7 @@ export function DashboardEditPage() {
 
   const addWidget = () => {
     setWidgets((ws) => [...ws, {
-      widgetType: "KPI_CARD", title: "Widget mới", position: ws.length, cols: 4, rows: 1,
+      widgetType: "KPI_CARD", title: t("dashboards.new_widget_title"), position: ws.length, cols: 4, rows: 1,
       config: { metric: "ci.total" },
     }]);
   };
@@ -125,19 +125,19 @@ export function DashboardEditPage() {
 
       <form onSubmit={onSubmit} className="space-y-4 bg-white border border-slate-200 rounded-md p-4">
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Mã" required>
+          <Field label={t("dashboards.field_code")} required>
             <Input value={code} onChange={(e) => setCode(e.target.value)} disabled={isEdit} />
           </Field>
-          <Field label="Tên" required>
+          <Field label={t("dashboards.field_name")} required>
             <Input value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
-          <Field label="Mô tả" className="col-span-2">
+          <Field label={t("dashboards.field_description")} className="col-span-2">
             <Input value={description} onChange={(e) => setDescription(e.target.value)} />
           </Field>
-          <Field label="Chia sẻ" className="col-span-2">
+          <Field label={t("dashboards.field_share")} className="col-span-2">
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} />
-              {shared ? "Chia sẻ (cần dashboard.share)" : "Chỉ mình tôi"}
+              {shared ? t("dashboards.shared_label") : t("dashboards.private_label")}
             </label>
           </Field>
         </div>
@@ -163,7 +163,7 @@ export function DashboardEditPage() {
               </div>
               <div className="grid grid-cols-4 gap-2 text-xs">
                 <label className="block">
-                  <span className="text-slate-600">Loại</span>
+                  <span className="text-slate-600">{t("dashboards.widget_type_label")}</span>
                   <SelectInput
                     value={w.widgetType}
                     onChange={(e) => updateWidget(i, {
@@ -190,7 +190,7 @@ export function DashboardEditPage() {
         </ul>
 
         {(!code.trim() || !name.trim()) && (
-          <Alert>Cần nhập mã và tên dashboard.</Alert>
+          <Alert>{t("dashboards.code_name_required")}</Alert>
         )}
 
         <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">

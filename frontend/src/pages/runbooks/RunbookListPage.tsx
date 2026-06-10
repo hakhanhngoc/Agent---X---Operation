@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Plus, Search as SearchIcon, BookOpen, Trash2 } from "lucide-react";
@@ -28,6 +28,15 @@ export function RunbookListPage() {
     setPage(0);
   };
 
+  // Live-search: tự update search sau 350ms khi user dừng gõ.
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setSearch(q);
+      setPage(0);
+    }, 350);
+    return () => clearTimeout(id);
+  }, [q]);
+
   const onDelete = async (r: Runbook) => {
     if (!confirm(t("common.confirm_delete", { name: r.title }))) return;
     try {
@@ -43,10 +52,10 @@ export function RunbookListPage() {
       key: "icon", header: "", width: "2.5rem",
       cell: () => <BookOpen className="h-4 w-4 text-slate-500" />,
     },
-    { key: "code", header: "Mã", cell: (r) => <span className="font-mono text-xs">{r.code}</span>, width: "12rem" },
-    { key: "title", header: "Tiêu đề", cell: (r) => r.title },
+    { key: "code", header: t("runbooks.col_code"), cell: (r) => <span className="font-mono text-xs">{r.code}</span>, width: "12rem" },
+    { key: "title", header: t("runbooks.col_title"), cell: (r) => r.title },
     {
-      key: "rt", header: "Loại CI", width: "10rem",
+      key: "rt", header: t("runbooks.col_resource_type"), width: "10rem",
       cell: (r) => r.appliesToResourceType
         ? <span className="text-xs px-2 py-0.5 rounded bg-slate-100">{r.appliesToResourceType}</span>
         : <span className="text-xs text-slate-400">—</span>,
@@ -87,7 +96,7 @@ export function RunbookListPage() {
       <form onSubmit={onSearch} className="flex gap-2">
         <div className="relative flex-1 max-w-md">
           <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm code, title..." className="pl-9" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("runbooks.search_placeholder")} className="pl-9" />
         </div>
         <Button type="submit" variant="outline">{t("common.search")}</Button>
       </form>

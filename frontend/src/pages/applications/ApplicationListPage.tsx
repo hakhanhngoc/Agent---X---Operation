@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Plus, Upload, Download, Search as SearchIcon, Trash2 } from "lucide-react";
@@ -28,6 +28,16 @@ export function ApplicationListPage() {
     setFilter({ ...filter, q: q || undefined });
     setPage(0);
   };
+
+  // Live-search: tự update filter sau 350ms khi user dừng gõ.
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setFilter((f) => ({ ...f, q: q || undefined }));
+      setPage(0);
+    }, 350);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
 
   const onExport = async () => {
     const blob = await applicationApi.exportFile(filter, i18n.language as "vi" | "en");

@@ -28,6 +28,9 @@ replay_pid*
 # Logs
 logs/
 *.log
+*.log.*
+*.crash
+*.crash*
 
 # Spring Boot
 HELP.md

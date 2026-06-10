@@ -56,7 +56,7 @@ export function IncidentDetailPage() {
 
   const [comment, setComment] = useState("");
 
-  if (isLoading) return <div className="text-sm text-slate-500">Đang tải…</div>;
+  if (isLoading) return <div className="text-sm text-slate-500">{t("common.loading")}</div>;
   if (error) return <Alert variant="destructive">{String(error)}</Alert>;
   if (!data) return null;
 
@@ -112,12 +112,12 @@ export function IncidentDetailPage() {
           <Can permission="incident.close">
             {incident.status === "OPEN" && (
               <Button variant="outline" size="sm" onClick={() => changeStatus("INVESTIGATING")}>
-                Bắt đầu điều tra
+                {t("incidents.start_investigating")}
               </Button>
             )}
             {(incident.status === "OPEN" || incident.status === "INVESTIGATING") && (
               <Button size="sm" onClick={() => {
-                const msg = prompt("Mô tả cách khắc phục:") ?? undefined;
+                const msg = prompt(t("incidents.resolution_prompt") as string) ?? undefined;
                 changeStatus("RESOLVED", msg);
               }}>
                 <CheckCircle2 className="h-4 w-4 mr-1" />Resolve
@@ -125,12 +125,12 @@ export function IncidentDetailPage() {
             )}
             {incident.status === "RESOLVED" && (
               <Button size="sm" onClick={() => changeStatus("CLOSED")}>
-                <XCircle className="h-4 w-4 mr-1" />Đóng
+                <XCircle className="h-4 w-4 mr-1" />{t("incidents.close_btn")}
               </Button>
             )}
             {(incident.status === "RESOLVED" || incident.status === "CLOSED") && (
               <Button variant="outline" size="sm" onClick={() => changeStatus("OPEN")}>
-                Mở lại
+                {t("incidents.reopen_btn")}
               </Button>
             )}
           </Can>
@@ -147,22 +147,22 @@ export function IncidentDetailPage() {
         <span className="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 text-slate-700">
           {incident.source}{incident.sourceRef ? ` · ${incident.sourceRef}` : ""}
         </span>
-        <span className="text-slate-500">Mở: {new Date(incident.openedAt).toLocaleString()}</span>
-        {incident.closedAt && <span className="text-slate-500">Đóng: {new Date(incident.closedAt).toLocaleString()}</span>}
+        <span className="text-slate-500">{t("incidents.opened_at_label")} {new Date(incident.openedAt).toLocaleString()}</span>
+        {incident.closedAt && <span className="text-slate-500">{t("incidents.closed_at_label")} {new Date(incident.closedAt).toLocaleString()}</span>}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="md:col-span-2 space-y-4">
           {incident.description && (
             <div className="bg-white border border-slate-200 rounded-md p-4">
-              <h3 className="text-sm font-semibold mb-1">Mô tả</h3>
+              <h3 className="text-sm font-semibold mb-1">{t("incidents.section_description")}</h3>
               <div className="text-sm whitespace-pre-line text-slate-700">{incident.description}</div>
             </div>
           )}
 
           {incident.resolution && (
             <div className="bg-emerald-50 border border-emerald-200 rounded-md p-4">
-              <h3 className="text-sm font-semibold mb-1 text-emerald-900">Khắc phục</h3>
+              <h3 className="text-sm font-semibold mb-1 text-emerald-900">{t("incidents.section_resolution")}</h3>
               <div className="text-sm whitespace-pre-line text-emerald-800">{incident.resolution}</div>
             </div>
           )}
@@ -187,10 +187,10 @@ export function IncidentDetailPage() {
           <Can permission="incident.write">
             <form onSubmit={submitComment} className="bg-white border border-slate-200 rounded-md p-4 space-y-2">
               <h3 className="text-sm font-semibold flex items-center gap-1">
-                <MessageSquare className="h-4 w-4" />Bình luận
+                <MessageSquare className="h-4 w-4" />{t("incidents.comment_title")}
               </h3>
               <div className="flex gap-2">
-                <Input value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Nhập bình luận…" />
+                <Input value={comment} onChange={(e) => setComment(e.target.value)} placeholder={t("incidents.comment_placeholder")} />
                 <Button type="submit" disabled={!comment.trim() || commentMut.isPending}>
                   <Send className="h-4 w-4" />
                 </Button>
@@ -201,9 +201,9 @@ export function IncidentDetailPage() {
 
         <div className="space-y-4">
           <div className="bg-white border border-slate-200 rounded-md p-4">
-            <h3 className="text-sm font-semibold mb-2">Suspects ({suspects.length})</h3>
+            <h3 className="text-sm font-semibold mb-2">{t("incidents.suspects_title")} ({suspects.length})</h3>
             {suspects.length === 0 ? (
-              <div className="text-xs text-slate-400">Chưa có nghi ngờ. Bấm "Re-evaluate" để chạy lại rule engine.</div>
+              <div className="text-xs text-slate-400">{t("incidents.no_suspects_hint")}</div>
             ) : (
               <ul className="space-y-2 text-sm">
                 {suspects.map((s) => <SuspectCard key={s.id} s={s} />)}
@@ -213,7 +213,7 @@ export function IncidentDetailPage() {
 
           {incident.ciId && (
             <div className="bg-slate-50 border border-slate-200 rounded-md p-4 text-xs space-y-1">
-              <div className="font-semibold text-slate-700">CI nguồn</div>
+              <div className="font-semibold text-slate-700">{t("incidents.ci_source")}</div>
               <div>ID: <span className="font-mono">{incident.ciId}</span></div>
             </div>
           )}
@@ -224,6 +224,7 @@ export function IncidentDetailPage() {
 }
 
 function SuspectCard({ s }: { s: IncidentSuspect }) {
+  const { t } = useTranslation();
   const ciRoute = routeForType(s.ciResourceType);
   const scoreClass =
     s.score >= 80 ? "bg-red-100 text-red-800" :
@@ -254,7 +255,7 @@ function SuspectCard({ s }: { s: IncidentSuspect }) {
           to={`/runbooks/${s.runbookId}`}
           className="mt-1 text-xs text-blue-600 hover:underline inline-flex items-center gap-1"
         >
-          <BookOpen className="h-3 w-3" /> Xem runbook gợi ý
+          <BookOpen className="h-3 w-3" /> {t("incidents.view_suggested_runbook")}
         </Link>
       )}
     </li>

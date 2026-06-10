@@ -80,10 +80,10 @@ export function ReportsPage() {
           <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
               <th className="text-left px-3 py-2 font-medium text-slate-700">Template</th>
-              <th className="text-left px-3 py-2 font-medium text-slate-700">Tên</th>
-              <th className="text-left px-3 py-2 font-medium text-slate-700">Chạy lúc</th>
-              <th className="text-center px-3 py-2 font-medium text-slate-700">Trạng thái</th>
-              <th className="text-center px-3 py-2 font-medium text-slate-700">Dòng</th>
+              <th className="text-left px-3 py-2 font-medium text-slate-700">{t("reports.col_name")}</th>
+              <th className="text-left px-3 py-2 font-medium text-slate-700">{t("reports.col_run_at")}</th>
+              <th className="text-center px-3 py-2 font-medium text-slate-700">{t("reports.col_status")}</th>
+              <th className="text-center px-3 py-2 font-medium text-slate-700">{t("reports.col_rows")}</th>
               <th className="px-3 py-2 w-24"></th>
             </tr>
           </thead>
@@ -110,7 +110,7 @@ export function ReportsPage() {
               </tr>
             ))}
             {runs?.content.length === 0 && (
-              <tr><td colSpan={6} className="text-center text-sm text-slate-400 py-6">Chưa có report nào</td></tr>
+              <tr><td colSpan={6} className="text-center text-sm text-slate-400 py-6">{t("reports.no_report")}</td></tr>
             )}
           </tbody>
         </table>
@@ -118,9 +118,9 @@ export function ReportsPage() {
 
       {runs && runs.totalPages > 1 && (
         <div className="flex justify-end gap-2">
-          <Button size="sm" variant="outline" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>Trước</Button>
-          <span className="text-sm text-slate-500 self-center">Trang {page + 1} / {runs.totalPages}</span>
-          <Button size="sm" variant="outline" disabled={page >= runs.totalPages - 1} onClick={() => setPage((p) => p + 1)}>Sau</Button>
+          <Button size="sm" variant="outline" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>{t("discovery.pagination_prev")}</Button>
+          <span className="text-sm text-slate-500 self-center">{t("discovery.pagination_page", { current: page + 1, total: runs.totalPages })}</span>
+          <Button size="sm" variant="outline" disabled={page >= runs.totalPages - 1} onClick={() => setPage((p) => p + 1)}>{t("discovery.pagination_next")}</Button>
         </div>
       )}
     </div>

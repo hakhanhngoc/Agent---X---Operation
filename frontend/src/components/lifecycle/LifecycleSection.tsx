@@ -12,14 +12,9 @@ import {
 } from "@/hooks/useLifecycle";
 import type { CiStatusCode } from "@/types/lifecycle";
 
-const STATUS_VI: Record<CiStatusCode, string> = {
-  PLANNED: "Đã lên kế hoạch",
-  PROCURED: "Đã mua sắm",
-  IN_USE: "Đang sử dụng",
-  MAINTENANCE: "Bảo trì",
-  RETIRED: "Ngừng sử dụng",
-  DISPOSED: "Đã thanh lý",
-};
+const STATUS_CODES: CiStatusCode[] = [
+  "PLANNED", "PROCURED", "IN_USE", "MAINTENANCE", "RETIRED", "DISPOSED",
+];
 
 interface Props {
   ciId: number;
@@ -68,7 +63,7 @@ export function LifecycleSection({ ciId, currentStatus }: Props) {
       </div>
 
       <div className="text-xs text-slate-500">
-        {t("lifecycle.current_status")}: <span className="font-semibold text-slate-700">{STATUS_VI[currentStatus]}</span>
+        {t("lifecycle.current_status")}: <span className="font-semibold text-slate-700">{t(`lifecycle.status.${currentStatus}`)}</span>
       </div>
 
       <div className="space-y-1">
@@ -78,9 +73,9 @@ export function LifecycleSection({ ciId, currentStatus }: Props) {
           history.slice(0, 5).map((e) => (
             <div key={e.id} className="text-xs text-slate-600 flex items-center gap-1">
               <span className="font-mono">{new Date(e.occurredAt).toLocaleDateString()}</span>
-              <span className="text-slate-700">{e.fromStatus ? STATUS_VI[e.fromStatus] : "—"}</span>
+              <span className="text-slate-700">{e.fromStatus ? t(`lifecycle.status.${e.fromStatus}`) : "—"}</span>
               <ArrowRight className="h-3 w-3" />
-              <span className="font-medium text-slate-900">{STATUS_VI[e.toStatus]}</span>
+              <span className="font-medium text-slate-900">{t(`lifecycle.status.${e.toStatus}`)}</span>
               {e.reason && <span className="text-slate-500 italic ml-1 truncate">— {e.reason}</span>}
             </div>
           ))
@@ -93,7 +88,7 @@ export function LifecycleSection({ ciId, currentStatus }: Props) {
             <h3 className="text-lg font-semibold">{t("lifecycle.transition_btn")}</h3>
 
             <div className="text-xs text-slate-600">
-              {t("lifecycle.current_status")}: <span className="font-medium">{STATUS_VI[currentStatus]}</span>
+              {t("lifecycle.current_status")}: <span className="font-medium">{t(`lifecycle.status.${currentStatus}`)}</span>
             </div>
 
             <label className="block text-sm">
@@ -105,13 +100,13 @@ export function LifecycleSection({ ciId, currentStatus }: Props) {
               >
                 <option value="">— {t("common.select")} —</option>
                 {nextStates.map((s) => (
-                  <option key={s} value={s}>{STATUS_VI[s]}</option>
+                  <option key={s} value={s}>{t(`lifecycle.status.${s}`)}</option>
                 ))}
                 <option disabled>──────────</option>
-                {(Object.keys(STATUS_VI) as CiStatusCode[])
+                {STATUS_CODES
                   .filter((s) => s !== currentStatus && !nextStates.includes(s))
                   .map((s) => (
-                    <option key={`f-${s}`} value={s}>{STATUS_VI[s]} ({t("lifecycle.requires_force")})</option>
+                    <option key={`f-${s}`} value={s}>{t(`lifecycle.status.${s}`)} ({t("lifecycle.requires_force")})</option>
                   ))}
               </select>
             </label>

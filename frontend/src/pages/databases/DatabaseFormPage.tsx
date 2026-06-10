@@ -1,5 +1,5 @@
-import { forwardRef, useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { forwardRef, useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useForm, Controller, type FieldError } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,7 +18,8 @@ import { useCreateDatabase, useDatabaseDetail, useUpdateDatabase } from "@/hooks
 import { databaseApi } from "@/lib/api/databases";
 import { databaseFormSchema, type DatabaseFormValues } from "@/lib/validation/database";
 import type { ApiError } from "@/lib/auth/types";
-import type { CiDatabaseBase, DatabaseProbeResult } from "@/types/inventory";
+import type { CiDatabaseBase, DatabaseProbeResult, DiscoveredApp } from "@/types/inventory";
+import { decodePrefill } from "@/lib/prefillPayload";
 
 const ENV = ["PROD", "STAGING", "DEV", "TEST"] as const;
 const STATUS = ["PLANNED", "PROCURED", "IN_USE", "MAINTENANCE", "RETIRED", "DISPOSED"] as const;
@@ -57,6 +58,28 @@ const DEFAULTS: DatabaseFormValues = {
   tags: [],
 };
 
+/** Map tên service phát hiện được (DiscoveredApp.name) → engine enum của form.
+ *  Match theo substring lowercase. Thứ tự quan trọng — MARIADB phải đứng trước MYSQL,
+ *  SQL_SERVER phải đứng trước MYSQL/POSTGRESQL để tránh false-match. */
+const NAME_TO_ENGINE: Array<{ pattern: RegExp; engine: typeof ENGINES[number] }> = [
+  { pattern: /mariadb/i,            engine: "MARIADB" },
+  { pattern: /\b(?:mssql|sql\s*server|sqlserver)\b/i, engine: "SQL_SERVER" },
+  { pattern: /postgres|postgresql/i, engine: "POSTGRESQL" },
+  { pattern: /\bmysql\b/i,          engine: "MYSQL" },
+  { pattern: /oracle/i,             engine: "ORACLE" },
+  { pattern: /mongo/i,              engine: "MONGODB" },
+  { pattern: /redis/i,              engine: "REDIS" },
+  { pattern: /sqlite/i,             engine: "SQLITE" },
+];
+
+/** Payload prefill từ trang InventoryDiscoveryPage khi user bấm "Tạo mới" trên 1
+ *  app phát hiện thuộc kind=DATABASE. */
+interface PrefillState {
+  prefillApp?: DiscoveredApp;
+  prefillServerLabel?: string;
+  prefillHost?: string;
+}
+
 // Map field từ DatabaseProbeResult (snake_case Python) → DatabaseFormValues (camelCase).
 // Chỉ điền vào form nếu giá trị form hiện tại EMPTY (không ghi đè điều user đã gõ).
 const PROBE_TO_FORM: Array<{
@@ -82,9 +105,11 @@ export function DatabaseFormPage() {
   const { id } = useParams<{ id?: string }>();
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const toast = useToast();
   const isEdit = !!id;
   const numericId = id ? Number(id) : undefined;
+  const prefillApplied = useRef(false);
 
   const { data: existing } = useDatabaseDetail(numericId);
   const create = useCreateDatabase();
@@ -131,6 +156,71 @@ export function DatabaseFormPage() {
       },
     };
   }
+
+  /** Pre-fill form từ 1 app phát hiện (kind=DATABASE) từ trang InventoryDiscoveryPage.
+   *  Chỉ ghi vào ô còn trống — không overwrite. */
+  function fillFromApp(app: DiscoveredApp, serverLabel: string, hostHint?: string) {
+    const filled = new Set(autoFilled);
+    const setIfEmpty = (
+      key: keyof DatabaseFormValues,
+      val: unknown,
+      opts?: { validate?: boolean }
+    ) => {
+      if (val === undefined || val === null) return;
+      if (typeof val === "string" && val.trim() === "") return;
+      if (!isEmpty(getValues(key))) return;
+      setValue(key, val as DatabaseFormValues[typeof key], {
+        shouldDirty: true,
+        shouldValidate: opts?.validate ?? false,
+      });
+      filled.add(key as string);
+    };
+
+    // Engine: detect từ app.name (service_name fallback) qua NAME_TO_ENGINE
+    const haystack = `${app.name} ${app.service_name}`;
+    const detected = NAME_TO_ENGINE.find((m) => m.pattern.test(haystack));
+    if (detected) {
+      setIfEmpty("engine", detected.engine);
+      setIfEmpty("port", DEFAULT_PORT_BY_ENGINE[detected.engine]);
+    }
+    setIfEmpty("engineVersion", app.version);
+    setIfEmpty("description", app.description ?? `Phát hiện từ server ${serverLabel}`);
+
+    // Name: "{engine} @ {server name}" (chỉ lấy phần name, bỏ hostname)
+    const friendlyServer = serverLabel ? serverLabel.split(" (")[0] : "";
+    setIfEmpty("name", friendlyServer ? `${app.name} @ ${friendlyServer}` : app.name);
+
+    // Host: lấy từ server đã scan nếu InventoryDiscoveryPage truyền sang
+    if (hostHint) setIfEmpty("host", hostHint);
+
+    // Code: DB-<engine>-<service_name> → uppercase, dashes (giống pattern App)
+    const codeRaw = `DB-${detected?.engine ?? app.name}-${app.service_name}`;
+    const code = codeRaw.toUpperCase().replace(/[^A-Z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64);
+    setIfEmpty("code", code, { validate: true });
+
+    setAutoFilled(filled);
+    toast.success(t("common.updated"), app.name);
+  }
+
+  // Apply prefill khi mount (create mode + có prefill từ ?prefill=<b64> hoặc location.state).
+  // Ưu tiên query param (mở từ tab khác), fallback state (legacy/same-tab navigate).
+  useEffect(() => {
+    if (isEdit || prefillApplied.current) return;
+
+    const sp = new URLSearchParams(location.search);
+    const encoded = sp.get("prefill");
+    const fromQuery = decodePrefill<PrefillState>(encoded);
+    const fromState = (location.state as PrefillState | null) ?? null;
+    const state = fromQuery ?? fromState;
+    const app = state?.prefillApp;
+    if (!app) return;
+
+    prefillApplied.current = true;
+    fillFromApp(app, state?.prefillServerLabel ?? "", state?.prefillHost);
+    // Xoá cả query param lẫn state để F5 không apply lại
+    navigate(location.pathname, { replace: true, state: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isEdit, location.search, location.state]);
 
   useEffect(() => {
     if (existing && isEdit) {
@@ -322,7 +412,7 @@ export function DatabaseFormPage() {
               {...register("dbMonitoringPassword")}
               placeholder={
                 isEdit && existing?.hasDbMonitoringPassword
-                  ? "•••••• (đã có — để rỗng để giữ nguyên)"
+                  ? t("databases.password_placeholder_kept")
                   : ""
               }
             />
@@ -459,7 +549,7 @@ export function DatabaseFormPage() {
           <Field label="Topology" error={errors.dbTopology} highlighted={autoFilled.has("dbTopology")}>
             <SelectInput {...registerH("dbTopology")} options={[...DB_TOPOLOGIES]} allowBlank />
           </Field>
-          <Field label="Cluster name (group nhiều CI thành 1 cluster)" error={errors.dbClusterName}>
+          <Field label={t("databases.cluster_name_label")} error={errors.dbClusterName}>
             <Input {...register("dbClusterName")} placeholder="vd: PROD-BILLING-RAC" />
           </Field>
           <Field label="Role in cluster" error={errors.dbRoleInCluster} highlighted={autoFilled.has("dbRoleInCluster")}>
@@ -489,6 +579,7 @@ function Field({
   error?: FieldError;
   highlighted?: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <div className={`space-y-1 ${className ?? ""}`}>
       <Label className="flex items-center gap-2">
@@ -499,9 +590,9 @@ function Field({
         {highlighted && (
           <span
             className="inline-flex items-center gap-1 rounded-md bg-emerald-500 px-2 py-0.5 text-xs font-semibold text-white shadow-sm"
-            title="Trường này vừa được tự động lấy từ DB"
+            title={t("inventory_discovery.auto_filled_from_db")}
           >
-            ⚡ Tự động
+            {t("inventory_discovery.auto_filled_badge")}
           </span>
         )}
       </Label>

@@ -5,23 +5,6 @@ import type { NotificationChannel } from "@/types/notifications";
 
 const CHANNELS: NotificationChannel[] = ["INBOX", "EMAIL"];
 
-const EVENT_LABEL_VI: Record<string, string> = {
-  "*": "Tất cả event",
-  CI_STATUS_CHANGED: "CI đổi trạng thái",
-  CI_CREATED: "Tạo CI mới",
-  CI_DELETED: "Xóa CI",
-  SSL_EXPIRING: "SSL sắp hết hạn",
-  SSL_EXPIRED: "SSL đã hết hạn",
-  LICENSE_EXPIRING: "License sắp hết hạn",
-  LICENSE_EXPIRED: "License đã hết hạn",
-  CONTRACT_EXPIRING: "Hợp đồng sắp hết hạn",
-  CONTRACT_EXPIRED: "Hợp đồng đã hết hạn",
-  WARRANTY_EXPIRING: "Bảo hành sắp hết",
-  IMPORT_JOB_FAILED: "Import thất bại",
-  IMPORT_JOB_COMPLETED: "Import hoàn tất",
-  USER_LOCKED: "User bị khóa",
-};
-
 export function SubscriptionSettingsPage() {
   const { t } = useTranslation();
   const { data: events = [] } = useEventTypes();
@@ -61,7 +44,9 @@ export function SubscriptionSettingsPage() {
               <tr key={evt} className="border-b border-slate-100 hover:bg-slate-50">
                 <td className="px-3 py-2">
                   <div className="font-medium text-slate-900">
-                    {EVENT_LABEL_VI[evt] ?? evt}
+                    {evt === "*"
+                      ? t("notifications.event_label.all")
+                      : t(`notifications.event_label.${evt}`, { defaultValue: evt })}
                   </div>
                   <div className="text-[11px] text-slate-500 font-mono">{evt}</div>
                 </td>

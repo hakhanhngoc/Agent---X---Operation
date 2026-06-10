@@ -1,0 +1,24 @@
+[project]
+name = "kafka-health-agent"
+version = "0.1.0"
+description = "Kafka Health Check Agent — cluster metadata + topics + consumer lag (all groups)"
+requires-python = ">=3.11"
+
+dependencies = [
+    "pydantic>=2.7",
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.27",
+    "typer>=0.12",
+    "structlog>=24.2",
+    "aiokafka>=0.11",
+]
+
+[project.scripts]
+kafka-agent = "kafka_agent.main:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/kafka_agent"]

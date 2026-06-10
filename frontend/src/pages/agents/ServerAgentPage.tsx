@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   AlertCircle,
   CheckCircle2,
@@ -43,13 +44,16 @@ const STATUS_OPTIONS = ["ALL", "HEALTHY", "WARNING", "CRITICAL", "UNREACHABLE"] 
 type StatusFilter = (typeof STATUS_OPTIONS)[number];
 
 export function ServerAgentPage() {
+  const { t } = useTranslation();
   // Search dropdown state
   const [search, setSearch] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
 
-  // Selection + active report
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  // Selection + active report. Lưu full object (không phải chỉ id) để
+  // không phụ thuộc danh sách `servers` đang fetch — search clear sau khi pick
+  // sẽ refetch top-50 và có thể không chứa server đang chọn.
+  const [selectedServer, setSelectedServer] = useState<CiServer | null>(null);
   const [activeReport, setActiveReport] = useState<ServerHealthReport | null>(null);
   const [running, setRunning] = useState(false);
 
@@ -74,10 +78,7 @@ export function ServerAgentPage() {
     [servers, search]
   );
 
-  const selected = useMemo(
-    () => servers.find((s) => s.id === selectedId) ?? null,
-    [servers, selectedId]
-  );
+  const selected = selectedServer;
 
   const health = useServerAgentHealth();
   const history = useServerAgentHistory(50);
@@ -97,7 +98,7 @@ export function ServerAgentPage() {
   }, []);
 
   const onPickServer = (s: CiServer) => {
-    setSelectedId(s.id);
+    setSelectedServer(s);
     setSearch("");
     setDropdownOpen(false);
     setActiveReport(null);
@@ -110,32 +111,33 @@ export function ServerAgentPage() {
       const res = await serverApi.runHealthCheck(selected.id);
       setActiveReport(res.report);
       toast.success(
-        "Hoàn tất",
+        t("agents.toast.completed"),
         `${res.report.overall_status} · score ${res.report.health_score}/100`
       );
       history.refetch();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
-      toast.error("Check thất bại", msg);
+      toast.error(t("agents.toast.check_failed"), msg);
     } finally {
       setRunning(false);
     }
   };
 
-  // Click 1 history item → load report + tự đổi selectedId cho khớp server (option b)
+  // Click 1 history item → load report + tự đổi selected server cho khớp IP (option b)
   const onSelectHistory = async (historyId: string, serverIp: string) => {
     try {
       const report = await serverAgentApi.getHistoryItem(historyId);
       setActiveReport(report);
-      // Tìm server trong CMDB khớp IP
+      // Tìm server trong CMDB khớp IP. `servers` đang fetch top-50 hoặc theo search;
+      // nếu không có trong list, giữ nguyên selection cũ (report vẫn hiện).
       const matched = servers.find(
         (s) => s.ipPrivate === serverIp || s.ipPublic === serverIp
       );
       if (matched) {
-        setSelectedId(matched.id);
+        setSelectedServer(matched);
       }
     } catch (err) {
-      toast.error("Lỗi tải history", err instanceof Error ? err.message : String(err));
+      toast.error(t("agents.toast.history_load_failed"), err instanceof Error ? err.message : String(err));
     }
   };
 
@@ -143,7 +145,7 @@ export function ServerAgentPage() {
     try {
       await deleteHistoryMut.mutateAsync(historyId);
     } catch (err) {
-      toast.error("Lỗi xoá", err instanceof Error ? err.message : String(err));
+      toast.error(t("agents.toast.delete_failed"), err instanceof Error ? err.message : String(err));
     }
   };
 
@@ -221,7 +223,7 @@ export function ServerAgentPage() {
           <span className="text-slate-600">
             {serviceUp
               ? `Agent service OK (${health.data?.history_count} history)`
-              : "Agent service offline — start: server-agent serve"}
+              : t("agents.server.offline_hint")}
           </span>
         </div>
       </div>
@@ -251,7 +253,7 @@ export function ServerAgentPage() {
             setDropdownOpen(true);
           }}
           onFocus={() => setDropdownOpen(true)}
-          placeholder="Gõ tên / hostname / IP để tìm server từ CMDB…"
+          placeholder={t("agents.server.search_placeholder")}
           className="pl-9 h-11"
         />
 
@@ -319,7 +321,7 @@ export function ServerAgentPage() {
               </CardTitle>
               <button
                 onClick={() => {
-                  setSelectedId(null);
+                  setSelectedServer(null);
                   setActiveReport(null);
                 }}
                 className="text-xs text-slate-500 hover:text-slate-900"
@@ -433,7 +435,7 @@ export function ServerAgentPage() {
               <Input
                 value={historyFilter}
                 onChange={(e) => setHistoryFilter(e.target.value)}
-                placeholder="Filter theo hostname / IP…"
+                placeholder={t("agents.server.history_filter_placeholder")}
                 className="pl-8 h-9 text-xs"
               />
             </div>
@@ -444,7 +446,7 @@ export function ServerAgentPage() {
             >
               {STATUS_OPTIONS.map((s) => (
                 <option key={s} value={s}>
-                  {s === "ALL" ? "Tất cả status" : s}
+                  {s === "ALL" ? t("agents.history.all_status") : s}
                 </option>
               ))}
             </select>
@@ -456,8 +458,8 @@ export function ServerAgentPage() {
           ) : filteredHistory.length === 0 ? (
             <div className="text-xs text-slate-500 p-4 text-center">
               {history.data && history.data.length > 0
-                ? "Không có history khớp filter."
-                : "Chưa có lần check nào."}
+                ? t("agents.history.empty_with_filter")
+                : t("agents.history.empty")}
             </div>
           ) : (
             <ul className="divide-y divide-slate-100 border border-slate-200 rounded-md overflow-hidden">
@@ -504,7 +506,7 @@ export function ServerAgentPage() {
                       onDeleteHistory(h.id);
                     }}
                     className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-red-600 shrink-0"
-                    title="Xoá"
+                    title={t("common.delete")}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

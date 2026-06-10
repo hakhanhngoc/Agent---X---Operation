@@ -54,12 +54,12 @@ export function MonitoringSourceListPage() {
   }
 
   const columns: Column<MonitoringSource>[] = [
-    { key: "code", header: "Code", cell: (s) => <span className="font-medium">{s.code}</span>, width: "10rem" },
-    { key: "name", header: "Tên", cell: (s) => s.name },
-    { key: "type", header: "Loại", cell: (s) => s.type, width: "7rem" },
+    { key: "code", header: t("servers.code"), cell: (s) => <span className="font-medium">{s.code}</span>, width: "10rem" },
+    { key: "name", header: t("common.field.name"), cell: (s) => s.name },
+    { key: "type", header: t("common.field.type"), cell: (s) => s.type, width: "7rem" },
     { key: "url", header: "URL", cell: (s) => <span className="font-mono text-xs">{s.baseUrl}</span> },
     {
-      key: "enabled", header: "Trạng thái", width: "8rem",
+      key: "enabled", header: t("common.field.status"), width: "8rem",
       cell: (s) => s.enabled
         ? <span className="inline-flex items-center gap-1 text-emerald-700"><Wifi className="h-3 w-3" />enabled</span>
         : <span className="inline-flex items-center gap-1 text-slate-500"><WifiOff className="h-3 w-3" />off</span>,

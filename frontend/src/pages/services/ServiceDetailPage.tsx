@@ -6,9 +6,9 @@ import { AxiosError } from "axios";
 import { Can } from "@/components/auth/Can";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { Alert } from "@/components/ui/Alert";
 import { useToast } from "@/components/ui/Toaster";
 import { CiSearchPicker, type PickedCi } from "@/components/inventory/CiSearchPicker";
+import { ServicePickerDialog, collectTreeIds } from "@/components/services/ServicePickerDialog";
 import {
   useServiceDetail, useDeleteService, useServiceCis, useLinkCi, useUnlinkCi,
   useServiceTree, useServiceNextStates, useTransitionService, useServiceStateHistory,
@@ -325,17 +325,15 @@ function TreeTab({ id }: { id: number }) {
   const addChild = useAddChild(id);
   const removeChild = useRemoveChild(id);
   const toast = useToast();
-  const [childCode, setChildCode] = useState("");
+  const [pickerOpen, setPickerOpen] = useState(false);
 
-  async function handleAddChild() {
-    const childIdRaw = prompt(t("services.tree.prompt_child_id"));
-    if (!childIdRaw) return;
-    const childId = Number(childIdRaw);
-    if (Number.isNaN(childId)) return;
+  // Exclude self + all descendants để tránh tạo cycle khi pick.
+  const excludeIds = collectTreeIds(tree);
+
+  async function handlePickChild(childId: number) {
     try {
       await addChild.mutateAsync({ childId });
       toast.success(t("common.created"));
-      setChildCode("");
     } catch (e) {
       const ax = e as AxiosError<ApiError>;
       toast.error(t("common.operation_failed"), ax.response?.data?.message ?? ax.message);
@@ -354,33 +352,47 @@ function TreeTab({ id }: { id: number }) {
   }
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle>{t("services.tree.title")}</CardTitle>
-        <Can permission="service.write" role="ADMIN">
-          <Button size="sm" variant="outline" onClick={handleAddChild}>
-            <Plus className="h-4 w-4 mr-2" /> {t("services.tree.add_child")}
-          </Button>
-        </Can>
-      </CardHeader>
-      <CardContent>
-        {isLoading ? (
-          <div className="text-sm text-slate-500 py-4 text-center">{t("common.loading")}</div>
-        ) : tree ? (
-          <div className="space-y-1">
-            <TreeRow node={tree} onRemove={tree.id === id ? undefined : (cid) => handleRemoveChild(cid)} rootId={id} />
-          </div>
-        ) : null}
-        {childCode && <Alert variant="info">{childCode}</Alert>}
-      </CardContent>
-    </Card>
+    <>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle>{t("services.tree.title")}</CardTitle>
+          <Can permission="service.write" role="ADMIN">
+            <Button size="sm" variant="outline" onClick={() => setPickerOpen(true)}>
+              <Plus className="h-4 w-4 mr-2" /> {t("services.tree.add_child")}
+            </Button>
+          </Can>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <div className="text-sm text-slate-500 py-4 text-center">{t("common.loading")}</div>
+          ) : tree ? (
+            <div className="space-y-1">
+              <TreeRow node={tree} onRemove={(cid) => handleRemoveChild(cid)} rootId={id} />
+            </div>
+          ) : null}
+        </CardContent>
+      </Card>
+      <ServicePickerDialog
+        open={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        onPick={(svc) => handlePickChild(svc.id)}
+        excludeIds={excludeIds}
+        hint={t("services.tree.picker_hint")}
+      />
+    </>
   );
 }
 
 function TreeRow({ node, onRemove, rootId, ancestorIsRoot = true }: { node: ServiceTreeNode; onRemove?: (id: number) => void; rootId: number; ancestorIsRoot?: boolean }) {
+  const { t } = useTranslation();
+  // Depth-driven indent via CSS variable — avoids inline style lint warning.
+  const indentStyle = { "--tree-indent": `${node.depth * 24 + 8}px` } as React.CSSProperties;
   return (
     <>
-      <div className="flex items-center gap-2 py-1 hover:bg-slate-50 rounded px-2" style={{ paddingLeft: `${node.depth * 24 + 8}px` }}>
+      <div
+        className="flex items-center gap-2 py-1 hover:bg-slate-50 rounded px-2 pl-[var(--tree-indent)]"
+        style={indentStyle}
+      >
         <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${node.serviceType === "CFS" ? "bg-indigo-100 text-indigo-700" : "bg-purple-100 text-purple-700"}`}>{node.serviceType}</span>
         <Link to={`/services/${node.id}`} className="font-mono text-xs text-blue-600 hover:underline">{node.code}</Link>
         <span className="text-sm">{node.name}</span>
@@ -388,7 +400,13 @@ function TreeRow({ node, onRemove, rootId, ancestorIsRoot = true }: { node: Serv
         <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${HEALTH_BADGE[node.healthStatus]}`}>{node.healthStatus}</span>
         {node.id !== rootId && ancestorIsRoot && onRemove && (
           <Can permission="service.write" role="ADMIN">
-            <button onClick={() => onRemove(node.id)} className="ml-auto text-red-500 hover:text-red-700">
+            <button
+              type="button"
+              onClick={() => onRemove(node.id)}
+              className="ml-auto text-red-500 hover:text-red-700"
+              aria-label={t("services.tree.remove_child")}
+              title={t("services.tree.remove_child")}
+            >
               <Trash className="h-3.5 w-3.5" />
             </button>
           </Can>
@@ -518,7 +536,7 @@ function HistoryTab({ id }: { id: number }) {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-xs text-slate-600">
               <tr>
-                <th className="text-left px-3 py-2 font-medium">Thời điểm</th>
+                <th className="text-left px-3 py-2 font-medium">{t("audit.time")}</th>
                 <th className="text-left px-3 py-2 font-medium">From</th>
                 <th className="text-left px-3 py-2 font-medium">To</th>
                 <th className="text-left px-3 py-2 font-medium">Reason</th>

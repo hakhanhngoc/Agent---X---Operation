@@ -63,16 +63,16 @@ export function SoftwareLicenseDetailPage() {
           <AlertTriangle className="h-4 w-4" />
           <span className="font-medium">
             {d.daysUntilExpiry < 0
-              ? `Đã hết hạn ${Math.abs(d.daysUntilExpiry)} ngày`
-              : `Còn ${d.daysUntilExpiry} ngày`}
+              ? t("software_licenses.expired_days_ago", { days: Math.abs(d.daysUntilExpiry) })
+              : t("software_licenses.expires_in_days", { days: d.daysUntilExpiry })}
           </span>
         </div>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <DetailSection title="Thông tin license" fields={[
-          ["Sản phẩm", d.product],
-          ["Loại", d.licenseType],
+        <DetailSection title={t("software_licenses.section.info")} fields={[
+          [t("common.field.product"), d.product],
+          [t("common.field.type"), d.licenseType],
           ["Publisher", d.publisher],
           ["Contract number", d.contractNumber],
           ["Support contact", d.supportContact],
@@ -85,7 +85,7 @@ export function SoftwareLicenseDetailPage() {
             <div className="flex justify-between"><span className="text-slate-500">Available</span><span>{d.seatsAvailable ?? "—"}</span></div>
             {seatsPct != null && (
               <div>
-                <div className="flex justify-between mb-1"><span className="text-slate-500">Sử dụng</span><span className="tabular-nums">{seatsPct}%</span></div>
+                <div className="flex justify-between mb-1"><span className="text-slate-500">{t("software_licenses.usage_label")}</span><span className="tabular-nums">{seatsPct}%</span></div>
                 <div className="h-2 bg-slate-200 rounded">
                   <div
                     className={`h-full rounded ${seatsPct > 95 ? "bg-red-500" : seatsPct > 80 ? "bg-amber-500" : "bg-emerald-500"}`}
@@ -96,17 +96,17 @@ export function SoftwareLicenseDetailPage() {
             )}
           </CardContent>
         </Card>
-        <DetailSection title="Thời hạn" fields={[
+        <DetailSection title={t("ssl_certificates.section.validity")} fields={[
           ["Purchase date", d.purchaseDate],
           ["Activation date", d.activationDate],
           ["Expiry date", d.expiryDate],
           ["Renewal date", d.renewalDate],
         ]} />
-        <DetailSection title="Chi phí + Phân loại" fields={[
+        <DetailSection title={t("software_licenses.section.cost_classification")} fields={[
           ["Cost total", d.costTotal == null ? "—" : `${d.costTotal} ${d.costCurrency ?? ""}`],
-          ["Trạng thái", d.status],
-          ["Môi trường", d.environment],
-          ["Mức quan trọng", d.businessCriticality],
+          [t("common.field.status"), d.status],
+          [t("common.field.environment"), d.environment],
+          [t("common.field.criticality"), d.businessCriticality],
           ["Tags", d.tags?.join(", ") ?? "—"],
         ]} />
       </div>
@@ -114,10 +114,10 @@ export function SoftwareLicenseDetailPage() {
       <Card>
         <CardHeader><CardTitle className="text-base">Audit</CardTitle></CardHeader>
         <CardContent className="text-sm space-y-1">
-          <div>Tạo lúc: <code>{d.createdAt}</code></div>
-          <div>Cập nhật lúc: <code>{d.updatedAt}</code></div>
+          <div>{t("common.created_at")}: <code>{d.createdAt}</code></div>
+          <div>{t("common.updated_at")}: <code>{d.updatedAt}</code></div>
           <Link to={`/audit?entityType=ci_software_license&entityId=${d.id}`} className="text-slate-900 underline mt-2 inline-block">
-            Xem lịch sử
+            {t("common.view_history")}
           </Link>
         </CardContent>
       </Card>

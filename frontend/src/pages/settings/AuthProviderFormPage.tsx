@@ -77,9 +77,9 @@ export function AuthProviderFormPage() {
     let attributeMapping = {};
     let groupRoleMapping = {};
     try { attributeMapping = JSON.parse(attrMapping); }
-    catch { toast.error("Attribute mapping JSON không hợp lệ"); return; }
+    catch { toast.error(t("auth_providers.attribute_mapping_invalid")); return; }
     try { groupRoleMapping = JSON.parse(groupMapping); }
-    catch { toast.error("Group mapping JSON không hợp lệ"); return; }
+    catch { toast.error(t("auth_providers.group_mapping_invalid")); return; }
 
     const req = {
       code: code.trim(), displayName: displayName.trim(),
@@ -130,10 +130,10 @@ export function AuthProviderFormPage() {
           <Field label="Code" required>
             <Input value={code} onChange={(e) => setCode(e.target.value)} disabled={isEdit} />
           </Field>
-          <Field label="Tên hiển thị" required>
+          <Field label={t("auth_providers.display_name_label")} required>
             <Input value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
           </Field>
-          <Field label="Loại" required>
+          <Field label={t("auth_providers.type_label")} required>
             <SelectInput
               value={type}
               onChange={(e) => setType(e.target.value as ProviderType)}
@@ -167,7 +167,7 @@ export function AuthProviderFormPage() {
             <Field label="SLO URL (logout)">
               <Input value={samlSloUrl} onChange={(e) => setSamlSloUrl(e.target.value)} />
             </Field>
-            <Field label={isEdit && existing?.hasSamlCert ? "Signing cert (để trống = giữ nguyên)" : "Signing cert (PEM)"}>
+            <Field label={isEdit && existing?.hasSamlCert ? t("auth_providers.signing_cert_label_edit") : t("auth_providers.signing_cert_label")}>
               <textarea
                 value={samlSigningCert}
                 onChange={(e) => setSamlSigningCert(e.target.value)}
@@ -195,7 +195,7 @@ export function AuthProviderFormPage() {
               <Field label="Bind DN">
                 <Input value={ldapBindDn} onChange={(e) => setLdapBindDn(e.target.value)} />
               </Field>
-              <Field label={isEdit && existing?.hasLdapPassword ? "Bind password (giữ nguyên nếu trống)" : "Bind password"}>
+              <Field label={isEdit && existing?.hasLdapPassword ? t("auth_providers.bind_password_label_edit") : t("auth_providers.bind_password_label")}>
                 <Input type="password" value={ldapBindPassword} onChange={(e) => setLdapBindPassword(e.target.value)} />
               </Field>
               <Field label="Group search base">
@@ -227,7 +227,7 @@ export function AuthProviderFormPage() {
         </Field>
 
         {(!code.trim() || !displayName.trim()) && (
-          <Alert>Cần nhập code và tên.</Alert>
+          <Alert>{t("auth_providers.code_name_required")}</Alert>
         )}
 
         <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">

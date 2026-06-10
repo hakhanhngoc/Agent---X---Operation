@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 export interface Column<T> {
@@ -19,13 +20,14 @@ interface Props<T> {
 }
 
 export function DataTable<T>({ data, columns, rowKey, onRowClick, emptyMessage, loading }: Props<T>) {
+  const { t } = useTranslation();
   if (loading) {
-    return <div className="p-8 text-center text-sm text-slate-500">Đang tải...</div>;
+    return <div className="p-8 text-center text-sm text-slate-500">{t("common.loading")}</div>;
   }
   if (data.length === 0) {
     return (
       <div className="p-8 text-center text-sm text-slate-500">
-        {emptyMessage ?? "Không có dữ liệu"}
+        {emptyMessage ?? t("common.no_data")}
       </div>
     );
   }

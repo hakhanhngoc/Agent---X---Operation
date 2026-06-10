@@ -25,7 +25,24 @@
     "confirm": "Xác nhận",
     "confirm_delete": "Xác nhận xóa {{name}}?",
     "select": "Chọn",
-    "close": "Đóng"
+    "close": "Đóng",
+    "created_at": "Tạo lúc",
+    "updated_at": "Cập nhật lúc",
+    "view_history": "Xem lịch sử",
+    "field": {
+      "name": "Tên",
+      "description": "Mô tả",
+      "type": "Loại",
+      "status": "Trạng thái",
+      "environment": "Môi trường",
+      "criticality": "Mức quan trọng",
+      "location": "Vị trí",
+      "product": "Sản phẩm"
+    },
+    "section": {
+      "identity": "Định danh",
+      "classification": "Phân loại"
+    }
   },
   "auth": {
     "login": "Đăng nhập",
@@ -35,7 +52,9 @@
     "password": "Mật khẩu",
     "mfa_code": "Mã xác thực 2 bước",
     "mfa_subtitle": "Nhập mã từ ứng dụng xác thực",
-    "verify": "Xác nhận"
+    "verify": "Xác nhận",
+    "show_password": "Hiện mật khẩu",
+    "hide_password": "Ẩn mật khẩu"
   },
   "nav": {
     "group": {
@@ -214,6 +233,8 @@
       "engine": "Engine & Kết nối",
       "backup": "Backup & DR"
     },
+    "password_placeholder_kept": "•••••• (đã có — để rỗng để giữ nguyên)",
+    "cluster_name_label": "Cluster name (group nhiều CI thành 1 cluster)",
     "probe": {
       "section_title": "Kết nối DB & lấy cấu hình tự động",
       "section_hint": "Nhập host + port + monitoring user/password ở đây. Bấm \"Lấy cấu hình tự động\" để hệ thống connect vào DB và điền sẵn version, edition, tên DB, topology cho các phần bên dưới (chỉ điền những ô còn trống).",
@@ -251,6 +272,28 @@
       "tech": "Công nghệ & Triển khai",
       "license": "License & Sử dụng"
     },
+    "deployment": {
+      "title": "Định danh triển khai",
+      "hint": "3 trường này dùng để so khớp với scan discovery (IP + port + đường dẫn cài đặt). Cùng khớp cả 3 mới được coi là \"đã tồn tại\" trong CMDB.",
+      "host_label": "Host (IP / hostname)",
+      "host_placeholder": "vd. 127.0.0.1",
+      "port_label": "Port",
+      "port_placeholder": "vd. 80",
+      "install_path_label": "Install path / Executable",
+      "install_path_placeholder": "vd. /usr/sbin/nginx",
+      "container_name_label": "Container name",
+      "container_name_placeholder": "Tên Docker container (bỏ trống nếu không phải Docker)"
+    },
+    "health_check": {
+      "title": "Health check",
+      "hint": "Chọn profile probe cho Application Agent. Mỗi profile biết cách kiểm tra 1 stack cụ thể (Spring Actuator, Node /health, Nginx stub_status, Tomcat, Prometheus). Bỏ trống nếu chỉ cần HTTP probe thuần.",
+      "profile_label": "Probe profile",
+      "quick_fields": "Cấu hình nhanh",
+      "raw_json_label": "Raw config (JSON)",
+      "raw_json_hint": "Power user: full config + extras[]",
+      "optional": "tuỳ chọn",
+      "json_must_be_object": "JSON phải là object"
+    },
     "scan": {
       "section_title": "Quét ứng dụng trên server",
       "section_hint": "Chọn 1 server đã khai báo (có cấu hình SSH) rồi bấm \"Quét ứng dụng\" để hệ thống liệt kê các dịch vụ đang chạy (Nginx/MySQL/Redis/Docker...). Bấm \"Tạo mới\" để pre-fill form từ 1 app phát hiện được.",
@@ -268,8 +311,9 @@
       "version_label": "Version",
       "kind_label": "Loại",
       "service_label": "Service",
-      "detail_button": "View detail",
-      "detail_only_docker": "Hiện chỉ Docker container có chi tiết. Apps khác sẽ bổ sung sau."
+      "detail_button": "Chi tiết realtime",
+      "detail_only_docker": "Hiện chỉ Docker container có chi tiết. Apps khác sẽ bổ sung sau.",
+      "hide_matched_label": "Chỉ hiển thị app chưa có trong CMDB"
     },
     "docker_detail": {
       "title": "Docker — chi tiết đầy đủ",
@@ -288,19 +332,91 @@
     }
   },
   "network_devices": {
-    "import_title": "Import Thiết bị mạng từ Excel"
+    "title": "Thiết bị mạng",
+    "import_title": "Import Thiết bị mạng từ Excel",
+    "create_btn": "Tạo thiết bị mạng",
+    "edit_btn": "Sửa thiết bị mạng",
+    "search_placeholder": "Tìm theo code, name, hostname...",
+    "confirm_delete": "Xoá \"{{name}}\"?",
+    "device_type": "Loại thiết bị",
+    "port_count": "Số port",
+    "col_type": "Loại",
+    "section": {
+      "device_info": "Thông tin thiết bị",
+      "location_classification": "Vị trí + Phân loại"
+    }
   },
   "storage": {
-    "import_title": "Import Storage từ Excel"
+    "title": "Hệ thống lưu trữ",
+    "import_title": "Import Storage từ Excel",
+    "create_btn": "Tạo storage",
+    "edit_btn": "Sửa storage",
+    "search_placeholder": "Tìm theo code, name...",
+    "confirm_delete": "Xoá \"{{name}}\"?",
+    "storage_type": "Loại",
+    "capacity_tb": "Dung lượng (TB)",
+    "usage": "Sử dụng",
+    "col_capacity_tb": "Dung lượng (TB)",
+    "col_usage": "Sử dụng",
+    "section": {
+      "info": "Thông tin lưu trữ",
+      "capacity_perf": "Dung lượng + hiệu năng",
+      "management": "Quản lý"
+    }
   },
   "cloud_resources": {
-    "import_title": "Import Cloud resource từ Excel"
+    "title": "Tài nguyên Cloud",
+    "import_title": "Import Cloud resource từ Excel",
+    "create_btn": "Tạo cloud resource",
+    "edit_btn": "Sửa cloud resource",
+    "search_placeholder": "Tìm theo code, name...",
+    "confirm_delete": "Xoá \"{{name}}\"?",
+    "resource_kind": "Loại resource",
+    "col_kind": "Loại resource",
+    "section": {
+      "info": "Thông tin cloud",
+      "config": "Cấu hình"
+    }
   },
   "software_licenses": {
-    "import_title": "Import Software license từ Excel"
+    "title": "Bản quyền phần mềm",
+    "import_title": "Import Software license từ Excel",
+    "create_btn": "Tạo license",
+    "edit_btn": "Sửa license",
+    "search_placeholder": "Tìm theo product, code...",
+    "confirm_delete": "Xoá \"{{name}}\"?",
+    "license_type": "Loại",
+    "expires_in_days": "Còn {{days}} ngày",
+    "expired_days_ago": "Đã hết hạn {{days}} ngày",
+    "col_product": "Sản phẩm",
+    "col_type": "Loại",
+    "col_expiry": "Hết hạn",
+    "usage_label": "Sử dụng",
+    "section": {
+      "info": "Thông tin license",
+      "validity_cost": "Thời hạn + chi phí",
+      "cost_classification": "Chi phí + Phân loại"
+    }
   },
   "ssl_certificates": {
-    "import_title": "Import SSL certificate từ Excel"
+    "title": "Chứng chỉ SSL/TLS",
+    "import_title": "Import SSL certificate từ Excel",
+    "create_btn": "Tạo chứng chỉ SSL",
+    "edit_btn": "Sửa chứng chỉ SSL",
+    "search_placeholder": "Tìm theo common name, code...",
+    "confirm_delete": "Xoá \"{{name}}\"?",
+    "auto_renew": "Tự động gia hạn",
+    "expires_in_days": "Còn {{days}} ngày",
+    "expired_days_ago": "Đã hết hạn {{days}} ngày",
+    "expires_in_days_short": "Còn {{days}}d",
+    "expired_days_ago_short": "Hết hạn {{days}}d",
+    "col_valid_to": "Hết hạn",
+    "col_days_left": "Còn lại",
+    "section": {
+      "cert_info": "Thông tin chứng chỉ",
+      "validity": "Thời hạn",
+      "renewal_classification": "Renewal + Phân loại"
+    }
   },
   "users": {
     "username": "Tên đăng nhập",
@@ -335,6 +451,18 @@
     "outgoing": "Đi ra (phụ thuộc vào)",
     "incoming": "Đi vào (bị phụ thuộc)",
     "both": "Cả hai chiều",
+    "layout": "Bố cục",
+    "layout_dagre_lr": "Phân tầng →",
+    "layout_dagre_tb": "Phân tầng ↓",
+    "layout_breadthfirst": "Cây",
+    "layout_concentric": "Đồng tâm",
+    "type_filter": "Lọc theo loại",
+    "type_all": "Tất cả loại",
+    "type_server": "Chỉ Server",
+    "type_database": "Chỉ Database",
+    "type_application": "Chỉ Application",
+    "hover_hint": "Hover vào node để xem chi tiết",
+    "no_edges_after_filter": "Bộ lọc loại đang ẩn hết các node (chỉ còn root). Đổi sang \"Tất cả loại\" để xem lại.",
     "impact_only": "Chỉ downstream impact",
     "legend": "Chú giải",
     "no_edges": "CI này không có quan hệ ở độ sâu {{depth}}",
@@ -376,7 +504,23 @@
     "subscriptions_title": "Cài đặt thông báo",
     "subscriptions_help": "Tick vào ô để bật/tắt thông báo theo từng loại event và kênh.",
     "subscriptions_footer": "INBOX: hiện trong icon chuông. EMAIL: gửi đến địa chỉ email của bạn.",
-    "event_type": "Loại event"
+    "event_type": "Loại event",
+    "event_label": {
+      "all": "Tất cả event",
+      "CI_STATUS_CHANGED": "CI đổi trạng thái",
+      "CI_CREATED": "Tạo CI mới",
+      "CI_DELETED": "Xóa CI",
+      "SSL_EXPIRING": "SSL sắp hết hạn",
+      "SSL_EXPIRED": "SSL đã hết hạn",
+      "LICENSE_EXPIRING": "License sắp hết hạn",
+      "LICENSE_EXPIRED": "License đã hết hạn",
+      "CONTRACT_EXPIRING": "Hợp đồng sắp hết hạn",
+      "CONTRACT_EXPIRED": "Hợp đồng đã hết hạn",
+      "WARRANTY_EXPIRING": "Bảo hành sắp hết",
+      "IMPORT_JOB_FAILED": "Import thất bại",
+      "IMPORT_JOB_COMPLETED": "Import hoàn tất",
+      "USER_LOCKED": "User bị khóa"
+    }
   },
   "lifecycle": {
     "title": "Vòng đời",
@@ -388,7 +532,15 @@
     "force_admin_warning": "Bỏ qua state machine — chỉ ADMIN. Tôi xác nhận muốn force.",
     "requires_force": "cần force",
     "no_history": "Chưa có lịch sử chuyển trạng thái",
-    "transitioned": "Đã chuyển trạng thái"
+    "transitioned": "Đã chuyển trạng thái",
+    "status": {
+      "PLANNED": "Đã lên kế hoạch",
+      "PROCURED": "Đã mua sắm",
+      "IN_USE": "Đang sử dụng",
+      "MAINTENANCE": "Bảo trì",
+      "RETIRED": "Ngừng sử dụng",
+      "DISPOSED": "Đã thanh lý"
+    }
   },
   "contracts": {
     "title": "Hợp đồng",
@@ -396,7 +548,30 @@
     "edit_title": "Sửa hợp đồng",
     "auto_renew_help": "Tự động gia hạn khi hết hạn",
     "created": "Đã tạo hợp đồng",
-    "updated": "Đã cập nhật hợp đồng"
+    "updated": "Đã cập nhật hợp đồng",
+    "filter_all": "Tất cả",
+    "expiring_soon_60d": "Sắp hết hạn 60d",
+    "search_placeholder": "Tìm code, title, vendor...",
+    "col_title": "Tiêu đề",
+    "col_type": "Loại",
+    "col_status": "Trạng thái",
+    "col_end_date": "Hết hạn",
+    "col_days_left": "Còn lại",
+    "expired_badge": "Đã hết",
+    "expired_long": "Đã hết hạn {{days}}d",
+    "expires_in_short": "Còn {{days}}d",
+    "section_general": "Thông tin chung",
+    "start_date": "Bắt đầu",
+    "end_date": "Kết thúc",
+    "value": "Giá trị",
+    "attachment_link": "Đính kèm",
+    "notes_section": "Notes",
+    "linked_cis_title": "CI đang link",
+    "no_linked_ci": "Chưa có CI nào",
+    "field_title": "Tiêu đề",
+    "field_type": "Loại",
+    "form_errors_hint": "Vui lòng kiểm tra các trường còn lỗi phía trên.",
+    "contract_no_label": "Số hợp đồng (vendor)"
   },
   "incidents": {
     "title": "Sự cố",
@@ -405,14 +580,54 @@
     "commented": "Đã gửi bình luận",
     "status_changed": "Đã đổi trạng thái",
     "reevaluate": "Re-evaluate",
-    "reevaluated": "Đã chạy lại rule engine"
+    "reevaluated": "Đã chạy lại rule engine",
+    "filter_all": "Tất cả",
+    "filter_open_only": "Chỉ mở",
+    "search_placeholder": "Tìm code, title...",
+    "col_code": "Mã",
+    "col_title": "Tiêu đề",
+    "col_source": "Nguồn",
+    "col_status": "Trạng thái",
+    "col_opened_at": "Mở lúc",
+    "field_title": "Tiêu đề",
+    "field_severity": "Mức độ",
+    "field_ci_source": "CI nguồn (ID)",
+    "field_description": "Mô tả",
+    "ci_source": "CI nguồn",
+    "ci_id_placeholder": "vd: 42 — để rule engine chạy",
+    "title_required": "Cần nhập tiêu đề.",
+    "start_investigating": "Bắt đầu điều tra",
+    "resolution_prompt": "Mô tả cách khắc phục:",
+    "close_btn": "Đóng",
+    "reopen_btn": "Mở lại",
+    "opened_at_label": "Mở:",
+    "closed_at_label": "Đóng:",
+    "section_description": "Mô tả",
+    "section_resolution": "Khắc phục",
+    "comment_title": "Bình luận",
+    "comment_placeholder": "Nhập bình luận…",
+    "suspects_title": "Suspects",
+    "no_suspects_hint": "Chưa có nghi ngờ. Bấm \"Re-evaluate\" để chạy lại rule engine.",
+    "view_suggested_runbook": "Xem runbook gợi ý"
   },
   "runbooks": {
     "title": "Runbook library",
     "new_title": "Tạo runbook",
     "edit_title": "Sửa runbook",
     "created": "Đã tạo runbook",
-    "updated": "Đã cập nhật runbook"
+    "updated": "Đã cập nhật runbook",
+    "col_code": "Mã",
+    "col_title": "Tiêu đề",
+    "col_resource_type": "Loại CI",
+    "search_placeholder": "Tìm code, title...",
+    "applies_to_label": "Áp dụng:",
+    "field_code": "Mã",
+    "field_title": "Tiêu đề",
+    "field_resource_type": "Áp dụng cho CI type",
+    "field_tags": "Tags (cách nhau dấu phẩy)",
+    "field_body": "Nội dung (Markdown)",
+    "body_placeholder": "## Bước 1 — Verify&#10;- Check ABC&#10;- Run command XYZ",
+    "fields_required": "Cần nhập mã, tiêu đề và nội dung."
   },
   "rca": {
     "title": "RCA Rules",
@@ -420,22 +635,57 @@
     "edit_title": "Sửa rule",
     "help": "Rule engine sinh suspect mỗi khi incident mở. Sắp xếp theo priority (số nhỏ chạy trước).",
     "created": "Đã tạo rule",
-    "updated": "Đã cập nhật rule"
+    "updated": "Đã cập nhật rule",
+    "col_name": "Tên",
+    "col_when": "Khi nào",
+    "no_rule": "Không có rule nào",
+    "filter_placeholder": "Filter…",
+    "field_name": "Tên",
+    "field_description": "Mô tả",
+    "field_priority": "Priority (số nhỏ = chạy trước)",
+    "field_enabled_on": "Bật",
+    "field_enabled_off": "Tắt",
+    "when_section": "WHEN — điều kiện kích hoạt (để trống = wildcard)",
+    "field_tag": "CI có tag",
+    "field_max_depth": "Max depth (chỉ UPSTREAM/DOWNSTREAM)",
+    "field_suggested_runbook": "Runbook gợi ý",
+    "rule_required": "Cần nhập code và tên."
   },
   "dashboards": {
     "title": "Dashboard tuỳ biến",
     "new_title": "Tạo dashboard",
     "edit_title": "Sửa dashboard",
     "created": "Đã tạo dashboard",
-    "updated": "Đã cập nhật dashboard"
+    "updated": "Đã cập nhật dashboard",
+    "no_dashboard": "Chưa có dashboard nào. Bấm \"Tạo\" để bắt đầu.",
+    "new_widget_title": "Widget mới",
+    "field_code": "Mã",
+    "field_name": "Tên",
+    "field_description": "Mô tả",
+    "field_share": "Chia sẻ",
+    "shared_label": "Chia sẻ (cần dashboard.share)",
+    "private_label": "Chỉ mình tôi",
+    "widget_type_label": "Loại",
+    "code_name_required": "Cần nhập mã và tên dashboard."
   },
   "reports": {
     "title": "Báo cáo",
     "run_template": "Chạy template",
-    "run_success": "Đã chạy report"
+    "run_success": "Đã chạy report",
+    "col_name": "Tên",
+    "col_run_at": "Chạy lúc",
+    "col_status": "Trạng thái",
+    "col_rows": "Dòng",
+    "no_report": "Chưa có report nào"
   },
   "inventory_discovery": {
-    "title": "Quét ứng dụng trên server"
+    "title": "Quét ứng dụng trên server",
+    "in_cmdb_badge": "Đã có trong CMDB",
+    "view_detail": "Xem trong CMDB",
+    "open_full": "Xem trang chi tiết",
+    "auto_filled_from_server": "Trường này vừa được tự động lấy từ server",
+    "auto_filled_from_db": "Trường này vừa được tự động lấy từ DB",
+    "auto_filled_badge": "⚡ Tự động"
   },
   "services": {
     "title": "Service Inventory",
@@ -511,8 +761,13 @@
     "tree": {
       "title": "Cây service (cha → con)",
       "add_child": "Thêm con",
-      "prompt_child_id": "Nhập ID service con:",
-      "confirm_remove": "Bỏ quan hệ cha-con này?"
+      "remove_child": "Bỏ liên kết con",
+      "confirm_remove": "Bỏ quan hệ cha-con này?",
+      "picker_title": "Chọn service con",
+      "picker_placeholder": "Gõ tên hoặc mã code…",
+      "picker_hint": "Service hiện tại và các con cháu của nó đã bị ẩn để tránh vòng lặp.",
+      "picker_no_results": "Không có service nào khớp.",
+      "picker_empty_hint": "Bắt đầu gõ để tìm service."
     },
     "health": {
       "title": "Aggregate health từ các CI liên kết"
@@ -531,7 +786,9 @@
     "edit": "Sửa Specification",
     "section": {
       "identity": "Thông tin chính"
-    }
+    },
+    "bundle_hint": "Bao gồm nhiều spec con",
+    "active_hint": "Hiển thị trong dropdown create Service"
   },
   "discovery": {
     "title": "Auto-discovery",
@@ -541,7 +798,23 @@
     "session_started": "Đã bắt đầu session",
     "applied": "Đã apply",
     "batch_applied": "Đã apply batch",
-    "ignored": "Đã bỏ qua"
+    "ignored": "Đã bỏ qua",
+    "col_name": "Tên",
+    "col_status": "Trạng thái",
+    "col_created_at": "Tạo lúc",
+    "no_session": "Chưa có session discovery nào",
+    "pagination_prev": "Trước",
+    "pagination_next": "Sau",
+    "pagination_page": "Trang {{current}} / {{total}}",
+    "summary_total": "Tổng",
+    "summary_new": "Mới",
+    "summary_matched": "Đã khớp",
+    "summary_conflicting": "Xung đột",
+    "no_finding": "Chưa có finding",
+    "session_name_label": "Tên session",
+    "session_name_placeholder": "vd: Scan DC1 servers",
+    "invalid_json": "JSON không hợp lệ",
+    "stub_warning": "{{probeType}} chưa được implement ở pilot. Vẫn có thể submit để xem error log, hoặc dùng FILE_IMPORT để upload JSON từ tool ngoài."
   },
   "credentials": {
     "title": "Credential cho discovery",
@@ -549,7 +822,15 @@
     "new_title": "Tạo credential",
     "edit_title": "Sửa credential",
     "created": "Đã tạo credential",
-    "updated": "Đã cập nhật credential"
+    "updated": "Đã cập nhật credential",
+    "col_name": "Tên",
+    "col_type": "Loại",
+    "no_credential": "Chưa có credential nào",
+    "name_label": "Tên",
+    "type_label": "Loại",
+    "secret_label": "Secret",
+    "secret_label_edit": "Secret (để trống = giữ nguyên)",
+    "secret_placeholder_kept": "•••••••• (đã có)"
   },
   "auth_providers": {
     "title": "Auth providers (SSO / LDAP)",
@@ -559,11 +840,27 @@
     "created": "Đã tạo provider",
     "updated": "Đã cập nhật provider",
     "test_ok": "Test thành công",
-    "test_partial": "Test partial"
+    "test_partial": "Test partial",
+    "col_display_name": "Tên hiển thị",
+    "col_type": "Loại",
+    "no_provider": "Chưa có provider nào",
+    "cannot_delete_local": "Không thể xoá LOCAL provider",
+    "scaffold_warning": "SAML/LDAP/OIDC chỉ là scaffold ở pilot. Phase 9.5 sẽ implement Spring Security SAML2 + ldaptive bind. Hiện tại chỉ LOCAL hoạt động.",
+    "display_name_label": "Tên hiển thị",
+    "type_label": "Loại",
+    "signing_cert_label": "Signing cert (PEM)",
+    "signing_cert_label_edit": "Signing cert (để trống = giữ nguyên)",
+    "bind_password_label": "Bind password",
+    "bind_password_label_edit": "Bind password (giữ nguyên nếu trống)",
+    "code_name_required": "Cần nhập code và tên.",
+    "attribute_mapping_invalid": "Attribute mapping JSON không hợp lệ",
+    "group_mapping_invalid": "Group mapping JSON không hợp lệ"
   },
   "security_events": {
     "title": "Security event log",
-    "help": "Log các sự kiện hardening / sensitive access. Khác với audit log (mọi mutation) và auth audit log (login events)."
+    "help": "Log các sự kiện hardening / sensitive access. Khác với audit log (mọi mutation) và auth audit log (login events).",
+    "pagination_prev": "Trước",
+    "pagination_next": "Sau"
   },
   "itsm": {
     "configs_title": "ITSM configs",
@@ -584,7 +881,13 @@
     "ticket_created": "Đã tạo ticket",
     "ticket_linked": "Đã link ticket",
     "unlinked": "Đã gỡ link",
-    "confirm_unlink": "Xác nhận gỡ link?"
+    "confirm_unlink": "Xác nhận gỡ link?",
+    "external_id_placeholder": "External ID (vd: OPS-123 hoặc sys_id)",
+    "col_system": "Hệ thống",
+    "webhook_secret_placeholder": "HMAC-SHA256 secret để verify inbound webhook",
+    "has_secret_hint": "(đã có — trống = giữ nguyên)",
+    "has_secret_short": "(đã có)",
+    "last_test_error": "Lỗi test lần cuối: {{error}}"
   },
   "monitoring": {
     "sources_title": "Monitoring sources",
@@ -605,7 +908,11 @@
     "add_link": "Link source",
     "linked": "Đã link",
     "unlinked": "Đã gỡ link",
-    "confirm_unlink": "Xác nhận gỡ link?"
+    "confirm_unlink": "Xác nhận gỡ link?",
+    "has_secret_hint": "(đang có — trống = giữ nguyên)",
+    "has_secret_short": "(đang có)",
+    "poll_interval_label": "Poll interval (giây)",
+    "last_poll_error": "Lỗi poll lần cuối: {{error}}"
   },
   "import": {
     "row": "Dòng",
@@ -626,23 +933,167 @@
     "page_description": "Chọn loại agent để mở trang điều phối tương ứng (mở tab mới).",
     "server": {
       "title": "Server Agent",
-      "description": "Điều phối, giám sát và thực thi tác vụ trên các server."
+      "description": "Điều phối, giám sát và thực thi tác vụ trên các server.",
+      "offline_hint": "Agent service offline — start: server-agent serve",
+      "search_placeholder": "Gõ tên / hostname / IP để tìm server từ CMDB…",
+      "history_filter_placeholder": "Filter theo hostname / IP…"
     },
     "database": {
       "title": "Database Agent",
-      "description": "Quản lý query, schema, backup và health của database."
+      "description": "Quản lý query, schema, backup và health của database.",
+      "offline_hint": "DB Agent service offline — start: db-agent serve",
+      "search_placeholder": "Gõ tên / dbName / host / cluster để tìm database từ CMDB…",
+      "history_filter_placeholder": "Filter theo cluster name / engine / topology…"
+    },
+    "firewall": {
+      "title": "Firewall Agent",
+      "description": "Kiểm tra rule, gói chặn, session và bất thường traffic."
+    },
+    "storage": {
+      "title": "Storage Agent",
+      "description": "Theo dõi dung lượng, IOPS, latency và sức khỏe SAN/NAS."
+    },
+    "loadbalancer": {
+      "title": "Load Balancing Agent",
+      "description": "Kiểm tra VIP, pool, sức khỏe backend và phân phối traffic."
     },
     "kafka": {
       "title": "Kafka Agent",
-      "description": "Theo dõi topic, consumer group, lag và sự kiện stream."
+      "description": "Theo dõi topic, consumer group, lag và sự kiện stream.",
+      "subtitle": "Chọn 1 Kafka CI → fetch cluster metadata + topics + consumer lag.",
+      "offline_hint": "Kafka Agent offline — khởi động: kafka-agent serve",
+      "agent_not_running": "Python kafka-agent chưa chạy.",
+      "search_placeholder": "Tìm Kafka theo code/name/host…",
+      "empty_hint": "Không tìm thấy Kafka cluster. Tạo mới trong CMDB hoặc",
+      "selected": "Kafka đã chọn",
+      "change": "Đổi",
+      "run_check": "Chạy health check",
+      "checking": "Đang kiểm tra…",
+      "view_ci": "Xem CI detail",
+      "no_host_title": "Thiếu bootstrap server",
+      "no_host_hint": "Cần host:port trong CMDB (mặc định 9092).",
+      "history_title": "History gần đây",
+      "history_filter_placeholder": "Lọc theo cluster/code…",
+      "report_title": "Kafka health report",
+      "no_issues": "Không có vấn đề — Kafka cluster ổn định.",
+      "unreachable": "Không kết nối được",
+      "what_will_be_checked": "Agent kiểm tra gì",
+      "summary": {
+        "brokers": "Broker",
+        "topics": "Topic",
+        "partitions": "Partition",
+        "consumer_groups": "Consumer group",
+        "urp": "Under-replicated",
+        "offline": "Offline partitions",
+        "max_lag": "Max lag (msg)"
+      },
+      "section": {
+        "cluster": "Cluster",
+        "topics": "Topic",
+        "consumer_groups": "Consumer group",
+        "controllers": "Controller"
+      },
+      "info_cluster": "Cluster",
+      "info_topics": "Topic",
+      "info_consumer_groups": "Consumer group & lag"
     },
     "redis": {
       "title": "Redis Agent",
-      "description": "Giám sát cache, key, memory và replication của Redis."
+      "description": "Giám sát cache, key, memory và replication của Redis.",
+      "subtitle": "Chọn 1 Redis CI → INFO + SLOWLOG + CLIENT LIST + replication / cluster topology.",
+      "offline_hint": "Redis Agent offline — khởi động: redis-agent serve",
+      "agent_not_running": "Python redis-agent chưa chạy.",
+      "search_placeholder": "Tìm Redis theo code/name/host…",
+      "empty_hint": "Không tìm thấy Redis. Tạo mới trong CMDB hoặc",
+      "selected": "Redis đã chọn",
+      "change": "Đổi",
+      "run_check": "Chạy health check",
+      "checking": "Đang kiểm tra…",
+      "view_ci": "Xem CI detail",
+      "no_host_title": "Thiếu host/port",
+      "no_host_hint": "Cần host:port trong CMDB (mặc định 6379).",
+      "history_title": "History gần đây",
+      "history_filter_placeholder": "Lọc theo code/name…",
+      "report_title": "Redis health report",
+      "no_issues": "Không có vấn đề — Redis ổn định.",
+      "unreachable": "Không kết nối được",
+      "slowlog": "Slow log",
+      "client_list": "Client list",
+      "what_will_be_checked": "Agent kiểm tra gì",
+      "summary": {
+        "nodes": "Node reachable",
+        "memory": "Memory used",
+        "clients": "Connected clients",
+        "ops": "Ops"
+      },
+      "info_runtime": "Trạng thái runtime",
+      "info_topology": "Topology",
+      "info_diag": "Chẩn đoán"
     },
     "application": {
       "title": "Application Agent",
-      "description": "Quan sát deploy, log và metric của các ứng dụng."
+      "description": "Quan sát deploy, log và metric của các ứng dụng.",
+      "subtitle": "Chọn 1 application → chạy HTTP/TCP probe → xem trạng thái + cảnh báo.",
+      "offline_hint": "Python app-agent offline",
+      "agent_not_running": "Python app-agent service chưa chạy.",
+      "search_placeholder": "Tìm application theo code/name/host…",
+      "empty_hint": "Không thấy application nào khớp. Thử từ khoá khác hoặc",
+      "selected": "Đã chọn",
+      "change": "Đổi app",
+      "run_check": "Chạy health check",
+      "checking": "Đang check…",
+      "view_ci": "Xem chi tiết CI",
+      "no_probe_target_title": "Không có mục tiêu probe",
+      "no_probe_target_hint": "Cần điền URL hoặc host:port trong CMDB để có thể probe.",
+      "history_title": "Lịch sử check",
+      "history_filter_placeholder": "Lọc theo code/name…",
+      "report_title": "Báo cáo health",
+      "http_probe": "HTTP probe",
+      "tcp_probe": "TCP probe",
+      "port_open": "Port mở",
+      "port_closed": "Port đóng",
+      "no_issues": "Không có vấn đề — application khỏe.",
+      "what_will_be_checked": "Agent này kiểm tra những gì",
+      "grading": "Quy tắc tính điểm"
+    },
+    "chat": {
+      "title": "Chat với Agent",
+      "open_aria": "Mở chat với Agent",
+      "close_aria": "Đóng",
+      "input_placeholder": "Hỏi Agent về server hoặc yêu cầu health check…",
+      "triggering_health": "⚡ Đang trigger health check theo yêu cầu…",
+      "cannot_trigger": "Không thể trigger health check — chưa chọn server hoặc server chưa cấu hình SSH credential.",
+      "error_calling": "Lỗi gọi chat: {{error}}",
+      "read_only_banner": "Read-only · mọi mutation bị chặn",
+      "suggestion": {
+        "run_health": "Chạy health check cho server này",
+        "cpu_status": "CPU server đang thế nào?",
+        "severity_check": "Có issue gì nghiêm trọng không?",
+        "explain_recs": "Giải thích các recommendation"
+      }
+    },
+    "toast": {
+      "completed": "Hoàn tất",
+      "check_failed": "Check thất bại",
+      "history_load_failed": "Lỗi tải history",
+      "delete_failed": "Lỗi xoá"
+    },
+    "history": {
+      "all_status": "Tất cả status",
+      "empty": "Chưa có lần check nào.",
+      "empty_with_filter": "Không có history khớp filter."
+    },
+    "report": {
+      "quorum_lost": "MẤT",
+      "data_loss_risk": "⚠️ NGUY CƠ MẤT DỮ LIỆU",
+      "split_brain_detected": "⚠️ SPLIT-BRAIN PHÁT HIỆN",
+      "needs_mtw": "cần MTW",
+      "reason_label": "Lý do:",
+      "risk_if_done_label": "Risk nếu làm:",
+      "risk_if_not_done_label": "Risk nếu KHÔNG làm:",
+      "llm_error_fallback": "LLM lỗi · fallback",
+      "skip_unreachable": "Skip — server unreachable",
+      "estimated_cost": "Ước tính"
     }
   }
 }

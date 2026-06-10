@@ -1,9 +1,11 @@
 import { X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import type { AuditLog } from "@/types/audit";
 
 export function AuditDetail({ log, onClose }: { log: AuditLog; onClose: () => void }) {
+  const { t } = useTranslation();
   return (
     <div className="fixed inset-0 bg-black/30 flex items-center justify-center p-4 z-50" onClick={onClose}>
       <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-auto" onClick={(e) => e.stopPropagation()}>
@@ -18,7 +20,7 @@ export function AuditDetail({ log, onClose }: { log: AuditLog; onClose: () => vo
 
         <div className="p-6 space-y-4">
           <div className="grid grid-cols-2 gap-3 text-sm">
-            <Row label="Thời điểm" value={log.occurredAt} />
+            <Row label={t("audit.time")} value={log.occurredAt} />
             <Row label="User" value={log.username ?? `id=${log.userId ?? "—"}`} />
             <Row label="Entity" value={`${log.entityType ?? "—"} / ${log.entityId ?? "—"}`} />
             <Row label="IP" value={log.ipAddress ?? "—"} />

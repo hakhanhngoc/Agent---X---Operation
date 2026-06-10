@@ -36,11 +36,38 @@ export const applicationFormSchema = z.object({
   repositoryUrl: optionalUrl,
   cicdPipelineUrl: optionalUrl,
 
-  licenseType: z.enum(["PER_USER", "PER_CORE", "SUBSCRIPTION", "PERPETUAL"]).optional(),
+  licenseType: z.preprocess(
+    (v) => (v === "" ? undefined : v),
+    z.enum(["PER_USER", "PER_CORE", "SUBSCRIPTION", "PERPETUAL"]).optional(),
+  ),
   licenseCount: z.preprocess(nanToUndefined, z.number().int().nonnegative().optional()),
   licenseExpiryDate: emptyToUndefined,
   department: emptyToUndefined,
   userCount: z.preprocess(nanToUndefined, z.number().int().nonnegative().optional()),
+
+  // ── Deployment identity (Sprint B + V16) ── 4-key Inventory Discovery match
+  host: emptyToUndefined,
+  port: z.preprocess(nanToUndefined, z.number().int().min(1).max(65535).optional()),
+  installPath: emptyToUndefined,
+  containerName: emptyToUndefined,
+
+  // ── Health check (V17) ── Application Agent profile + JSONB config
+  healthCheckProfile: z.preprocess(
+    (v) => (v === "" ? undefined : v),
+    z
+      .enum([
+        "GENERIC_HTTP",
+        "SPRING_BOOT_ACTUATOR",
+        "NODE_HEALTH_JSON",
+        "NGINX_STATUS",
+        "WEB_PAGE_ASSERT",
+        "REST_API_MULTI",
+        "TOMCAT_MANAGER",
+        "PROMETHEUS_METRICS",
+      ])
+      .optional(),
+  ),
+  healthCheckConfig: z.record(z.string(), z.unknown()).optional(),
 });
 
 export type ApplicationFormValues = z.infer<typeof applicationFormSchema>;

@@ -44,7 +44,7 @@ export function DiscoveryNewPage() {
     if (probeType === "FILE_IMPORT" || probeType === "MANUAL_BATCH") {
       try { input = JSON.parse(inputJson); }
       catch {
-        toast.error(t("common.operation_failed"), "JSON không hợp lệ");
+        toast.error(t("common.operation_failed"), t("discovery.invalid_json"));
         return;
       }
     }
@@ -75,8 +75,8 @@ export function DiscoveryNewPage() {
 
       <form onSubmit={onSubmit} className="space-y-3 bg-white border border-slate-200 rounded-md p-4">
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Tên session" required>
-            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="vd: Scan DC1 servers" />
+          <Field label={t("discovery.session_name_label")} required>
+            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("discovery.session_name_placeholder")} />
           </Field>
           <Field label="Probe type" required>
             <SelectInput
@@ -92,7 +92,7 @@ export function DiscoveryNewPage() {
 
         {isStub && (
           <Alert variant="destructive">
-            {probeType} chưa được implement ở pilot. Vẫn có thể submit để xem error log, hoặc dùng FILE_IMPORT để upload JSON từ tool ngoài.
+            {t("discovery.stub_warning", { probeType })}
           </Alert>
         )}
 

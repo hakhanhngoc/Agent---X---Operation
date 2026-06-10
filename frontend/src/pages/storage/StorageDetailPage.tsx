@@ -59,8 +59,8 @@ export function StorageDetailPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <DetailSection title="Thông tin lưu trữ" fields={[
-          ["Loại", d.storageType],
+        <DetailSection title={t("storage.section.info")} fields={[
+          [t("common.field.type"), d.storageType],
           ["Vendor", d.vendor],
           ["Model", d.model],
           ["Serial", d.serialNumber],
@@ -68,14 +68,14 @@ export function StorageDetailPage() {
           ["RAID", d.raidLevel],
         ]} />
         <Card>
-          <CardHeader><CardTitle className="text-base">Dung lượng + hiệu năng</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">{t("storage.section.capacity_perf")}</CardTitle></CardHeader>
           <CardContent className="text-sm space-y-2">
             <div className="flex justify-between"><span className="text-slate-500">Capacity</span><span>{d.capacityTb ?? "—"} TB</span></div>
             <div className="flex justify-between"><span className="text-slate-500">Used</span><span>{d.usedTb ?? "—"} TB</span></div>
             {usagePct != null && (
               <div>
                 <div className="flex justify-between mb-1">
-                  <span className="text-slate-500">Sử dụng</span>
+                  <span className="text-slate-500">{t("storage.usage")}</span>
                   <span className="tabular-nums">{usagePct}%</span>
                 </div>
                 <div className="h-2 bg-slate-200 rounded">
@@ -90,15 +90,15 @@ export function StorageDetailPage() {
             <div className="flex justify-between"><span className="text-slate-500">Throughput</span><span>{d.throughputMbps ?? "—"} MB/s</span></div>
           </CardContent>
         </Card>
-        <DetailSection title="Quản lý" fields={[
+        <DetailSection title={t("storage.section.management")} fields={[
           ["Mgmt URL", d.mgmtUrl],
           ["Location", d.location],
           ["Install date", d.installDate],
         ]} />
-        <DetailSection title="Phân loại" fields={[
-          ["Trạng thái", d.status],
-          ["Môi trường", d.environment],
-          ["Mức quan trọng", d.businessCriticality],
+        <DetailSection title={t("common.section.classification")} fields={[
+          [t("common.field.status"), d.status],
+          [t("common.field.environment"), d.environment],
+          [t("common.field.criticality"), d.businessCriticality],
           ["Tags", d.tags?.join(", ") ?? "—"],
         ]} />
       </div>
@@ -106,10 +106,10 @@ export function StorageDetailPage() {
       <Card>
         <CardHeader><CardTitle className="text-base">Audit</CardTitle></CardHeader>
         <CardContent className="text-sm space-y-1">
-          <div>Tạo lúc: <code>{d.createdAt}</code></div>
-          <div>Cập nhật lúc: <code>{d.updatedAt}</code></div>
+          <div>{t("common.created_at")}: <code>{d.createdAt}</code></div>
+          <div>{t("common.updated_at")}: <code>{d.updatedAt}</code></div>
           <Link to={`/audit?entityType=ci_storage&entityId=${d.id}`} className="text-slate-900 underline mt-2 inline-block">
-            Xem lịch sử
+            {t("common.view_history")}
           </Link>
         </CardContent>
       </Card>

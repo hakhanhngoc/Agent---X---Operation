@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { Search, X } from "lucide-react";
 import { Input } from "./Input";
 import { userApi, type UserSummary } from "@/lib/api/users";
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export function UserSelect({ value, onChange, placeholder }: Props) {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -64,7 +66,7 @@ export function UserSelect({ value, onChange, placeholder }: Props) {
             value={search}
             onChange={(e) => { setSearch(e.target.value); setOpen(true); }}
             onFocus={() => setOpen(true)}
-            placeholder={placeholder ?? "Tìm user theo username, email, tên..."}
+            placeholder={placeholder ?? t("users.search_placeholder")}
             className="pl-9"
           />
         </div>

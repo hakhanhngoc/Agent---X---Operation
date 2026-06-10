@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Plus, Search as SearchIcon, Trash2, Upload, Download } from "lucide-react";
@@ -48,6 +48,16 @@ export function CloudResourceListPage() {
     setPage(0);
   };
 
+  // Live-search: tự update filter sau 350ms khi user dừng gõ.
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setFilter((f) => ({ ...f, q: q || undefined }));
+      setPage(0);
+    }, 350);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
+
   const onExport = async () => {
     const blob = await cloudResourceApi.exportFile(filter, i18n.language as "vi" | "en");
     downloadBlob(blob, `cloud-resources-${new Date().toISOString().slice(0, 10)}.xlsx`);
@@ -64,8 +74,8 @@ export function CloudResourceListPage() {
   };
 
   const columns: Column<CiCloudResource>[] = [
-    { key: "code", header: "Code", cell: (c) => <span className="font-medium">{c.code}</span>, width: "10rem" },
-    { key: "name", header: "Tên", cell: (c) => c.name },
+    { key: "code", header: t("servers.code"), cell: (c) => <span className="font-medium">{c.code}</span>, width: "10rem" },
+    { key: "name", header: t("common.field.name"), cell: (c) => c.name },
     {
       key: "provider", header: "Cloud", width: "10rem",
       cell: (c) => (
@@ -74,7 +84,7 @@ export function CloudResourceListPage() {
         </span>
       ),
     },
-    { key: "kind", header: "Loại resource", cell: (c) => c.resourceKind, width: "10rem" },
+    { key: "kind", header: t("cloud_resources.col_kind"), cell: (c) => c.resourceKind, width: "10rem" },
     { key: "region", header: "Region", cell: (c) => c.region ?? "—", width: "8rem" },
     { key: "state", header: "State", cell: (c) => c.state ?? "—", width: "8rem" },
     {
@@ -99,7 +109,7 @@ export function CloudResourceListPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-900">Tài nguyên Cloud</h1>
+        <h1 className="text-2xl font-bold text-slate-900">{t("cloud_resources.title")}</h1>
         <div className="flex gap-2">
           <Can permission="ci.import">
             <Button variant="outline" onClick={() => navigate("/inventory/cloud-resources/import")}>
@@ -122,7 +132,7 @@ export function CloudResourceListPage() {
       <form onSubmit={onSearch} className="flex gap-2">
         <div className="relative flex-1 max-w-md">
           <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm theo code, name..." className="pl-9" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("cloud_resources.search_placeholder")} className="pl-9" />
         </div>
         <Button type="submit" variant="outline">{t("common.search")}</Button>
       </form>

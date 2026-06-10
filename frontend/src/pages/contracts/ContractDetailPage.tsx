@@ -16,7 +16,7 @@ export function ContractDetailPage() {
   const { data: c, isLoading, error } = useContractDetail(id ? Number(id) : undefined);
   const deleteMut = useDeleteContract();
 
-  if (isLoading) return <div className="text-sm text-slate-500">Đang tải…</div>;
+  if (isLoading) return <div className="text-sm text-slate-500">{t("common.loading")}</div>;
   if (error) return <Alert variant="destructive">{String(error)}</Alert>;
   if (!c) return null;
 
@@ -67,26 +67,26 @@ export function ContractDetailPage() {
         <span className="inline-flex items-center px-2 py-0.5 rounded bg-blue-100 text-blue-800">{c.status}</span>
         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded ${expiringClass}`}>
           {days < 0 && <AlertTriangle className="h-3 w-3" />}
-          {days < 0 ? `Đã hết hạn ${Math.abs(days)}d` : `Còn ${days}d`}
+          {days < 0 ? t("contracts.expired_long", { days: Math.abs(days) }) : t("contracts.expires_in_short", { days })}
         </span>
       </div>
 
-      <DetailSection title="Thông tin chung" fields={[
+      <DetailSection title={t("contracts.section_general")} fields={[
         ["Vendor", c.vendor],
         ["Vendor contact", c.vendorContact],
         ["Contract no", c.contractNo],
-        ["Bắt đầu", c.startDate],
-        ["Kết thúc", c.endDate],
-        ["Auto renew", c.autoRenew ? "Có" : "Không"],
+        [t("contracts.start_date"), c.startDate],
+        [t("contracts.end_date"), c.endDate],
+        ["Auto renew", c.autoRenew ? t("common.yes") : t("common.no")],
         ["Notice (days)", c.renewalNoticeDays],
-        ["Giá trị", c.value != null ? `${c.value} ${c.currency}` : null],
+        [t("contracts.value"), c.value != null ? `${c.value} ${c.currency}` : null],
         ["Payment terms", c.paymentTerms],
       ]} />
 
       {c.attachmentUrl && (
         <div className="text-sm">
           <a href={c.attachmentUrl} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline inline-flex items-center gap-1">
-            <ExternalLink className="h-3 w-3" /> Đính kèm
+            <ExternalLink className="h-3 w-3" /> {t("contracts.attachment_link")}
           </a>
         </div>
       )}
@@ -99,9 +99,9 @@ export function ContractDetailPage() {
       )}
 
       <div className="bg-white border border-slate-200 rounded-md p-4">
-        <h3 className="text-sm font-semibold mb-2">CI đang link ({c.linkedCis.length})</h3>
+        <h3 className="text-sm font-semibold mb-2">{t("contracts.linked_cis_title")} ({c.linkedCis.length})</h3>
         {c.linkedCis.length === 0 ? (
-          <div className="text-xs text-slate-400">Chưa có CI nào</div>
+          <div className="text-xs text-slate-400">{t("contracts.no_linked_ci")}</div>
         ) : (
           <ul className="space-y-1 text-sm">
             {c.linkedCis.map(ci => (

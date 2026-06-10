@@ -55,23 +55,23 @@ export function CloudResourceDetailPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <DetailSection title="Thông tin cloud" fields={[
+        <DetailSection title={t("cloud_resources.section.info")} fields={[
           ["Provider", d.provider],
-          ["Resource kind", d.resourceKind],
+          [t("cloud_resources.resource_kind"), d.resourceKind],
           ["Region", d.region],
           ["Account ID", d.accountId],
           ["Resource ID", d.resourceId],
         ]} />
-        <DetailSection title="Cấu hình" fields={[
+        <DetailSection title={t("cloud_resources.section.config")} fields={[
           ["Instance type", d.instanceType],
           ["State", d.state],
           ["Cost/month", d.costMonthly == null ? "—" : `${d.costMonthly} ${d.costCurrency ?? ""}`],
           ["Last synced", d.lastSyncedAt],
         ]} />
-        <DetailSection title="Phân loại" fields={[
-          ["Trạng thái", d.status],
-          ["Môi trường", d.environment],
-          ["Mức quan trọng", d.businessCriticality],
+        <DetailSection title={t("common.section.classification")} fields={[
+          [t("common.field.status"), d.status],
+          [t("common.field.environment"), d.environment],
+          [t("common.field.criticality"), d.businessCriticality],
           ["Vendor", d.vendor],
           ["Tags", d.tags?.join(", ") ?? "—"],
         ]} />
@@ -90,10 +90,10 @@ export function CloudResourceDetailPage() {
       <Card>
         <CardHeader><CardTitle className="text-base">Audit</CardTitle></CardHeader>
         <CardContent className="text-sm space-y-1">
-          <div>Tạo lúc: <code>{d.createdAt}</code></div>
-          <div>Cập nhật lúc: <code>{d.updatedAt}</code></div>
+          <div>{t("common.created_at")}: <code>{d.createdAt}</code></div>
+          <div>{t("common.updated_at")}: <code>{d.updatedAt}</code></div>
           <Link to={`/audit?entityType=ci_cloud_resource&entityId=${d.id}`} className="text-slate-900 underline mt-2 inline-block">
-            Xem lịch sử
+            {t("common.view_history")}
           </Link>
         </CardContent>
       </Card>

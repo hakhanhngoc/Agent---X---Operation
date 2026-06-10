@@ -117,24 +117,24 @@ export function RcaRuleFormPage() {
           <Field label="Code" required>
             <Input value={code} onChange={(e) => setCode(e.target.value)} disabled={isEdit} />
           </Field>
-          <Field label="Tên" required>
+          <Field label={t("rca.field_name")} required>
             <Input value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
-          <Field label="Mô tả" className="col-span-2">
+          <Field label={t("rca.field_description")} className="col-span-2">
             <Input value={description} onChange={(e) => setDescription(e.target.value)} />
           </Field>
-          <Field label="Priority (số nhỏ = chạy trước)">
+          <Field label={t("rca.field_priority")}>
             <Input type="number" value={priority} onChange={(e) => setPriority(Number(e.target.value))} />
           </Field>
           <Field label="Enabled">
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
-              {enabled ? "Bật" : "Tắt"}
+              {enabled ? t("rca.field_enabled_on") : t("rca.field_enabled_off")}
             </label>
           </Field>
         </div>
 
-        <h3 className="text-sm font-semibold pt-2">WHEN — điều kiện kích hoạt (để trống = wildcard)</h3>
+        <h3 className="text-sm font-semibold pt-2">{t("rca.when_section")}</h3>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Event type">
             <SelectInput
@@ -157,7 +157,7 @@ export function RcaRuleFormPage() {
               options={RESOURCE_TYPES as unknown as readonly string[]}
             />
           </Field>
-          <Field label="CI có tag">
+          <Field label={t("rca.field_tag")}>
             <Input value={whenTag} onChange={(e) => setWhenTag(e.target.value)} />
           </Field>
         </div>
@@ -174,10 +174,10 @@ export function RcaRuleFormPage() {
           <Field label="Weight (1-1000)">
             <Input type="number" value={weight} onChange={(e) => setWeight(Number(e.target.value))} />
           </Field>
-          <Field label="Max depth (chỉ UPSTREAM/DOWNSTREAM)">
+          <Field label={t("rca.field_max_depth")}>
             <Input type="number" value={maxDepth} onChange={(e) => setMaxDepth(Number(e.target.value))} />
           </Field>
-          <Field label="Runbook gợi ý">
+          <Field label={t("rca.field_suggested_runbook")}>
             <select
               value={runbookId}
               onChange={(e) => setRunbookId(e.target.value)}
@@ -192,7 +192,7 @@ export function RcaRuleFormPage() {
         </div>
 
         {(!code.trim() || !name.trim()) && (
-          <Alert>Cần nhập code và tên.</Alert>
+          <Alert>{t("rca.rule_required")}</Alert>
         )}
 
         <div className="flex justify-end gap-2">

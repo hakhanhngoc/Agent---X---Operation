@@ -1,6 +1,6 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, Network, Pencil, Trash2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
@@ -35,6 +35,12 @@ export function DatabaseDetailPage() {
           <code className="text-sm text-slate-500">{d.code}</code>
         </div>
         <div className="flex gap-2">
+          <Link to={`/inventory/dependency-graph/database/${d.id}`}>
+            <Button variant="outline">
+              <Network className="h-4 w-4 mr-1" />
+              {t("nav.dependency_graph")}
+            </Button>
+          </Link>
           <Link to={`/inventory/databases/${d.id}/edit`}>
             <Button variant="outline"><Pencil className="h-4 w-4 mr-1" />{t("common.edit")}</Button>
           </Link>

@@ -494,6 +494,7 @@ function Field({
   error?: FieldError;
   highlighted?: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <div className={`space-y-1 ${className ?? ""}`}>
       <Label className="flex items-center gap-2">
@@ -504,9 +505,9 @@ function Field({
         {highlighted && (
           <span
             className="inline-flex items-center gap-1 rounded-md bg-emerald-500 px-2 py-0.5 text-xs font-semibold text-white shadow-sm"
-            title="Trường này vừa được tự động lấy từ server"
+            title={t("inventory_discovery.auto_filled_from_server")}
           >
-            ⚡ Tự động
+            {t("inventory_discovery.auto_filled_badge")}
           </span>
         )}
       </Label>

@@ -27,6 +27,12 @@ public record CiApplicationResponse(
         String licenseType, Integer licenseCount, LocalDate licenseExpiryDate, BigDecimal licenseCost,
         String department,
 
+        // ── Deployment identity (V15 + V16) ── 4-key Inventory Discovery match
+        String host, Integer port, String installPath, String containerName,
+
+        // ── Health check (V17) ──
+        String healthCheckProfile, Map<String, Object> healthCheckConfig,
+
         Instant createdAt, Instant updatedAt, Long version_
 ) {
     public static CiApplicationResponse from(CiApplication a) {
@@ -43,6 +49,8 @@ public record CiApplicationResponse(
                 a.getUserCount(), a.getSlaUptimePercent(),
                 a.getLicenseType(), a.getLicenseCount(), a.getLicenseExpiryDate(), a.getLicenseCost(),
                 a.getDepartment(),
+                a.getHost(), a.getPort(), a.getInstallPath(), a.getContainerName(),
+                a.getHealthCheckProfile(), a.getHealthCheckConfig(),
                 a.getCreatedAt(), a.getUpdatedAt(), a.getVersion()
         );
     }

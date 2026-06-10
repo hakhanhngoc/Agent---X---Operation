@@ -1,12 +1,16 @@
 package vn.fpt.agentx.inventory.entity;
 
+import com.vladmihalcea.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.Type;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.Map;
 
 @Entity
 @Table(name = "ci_application")
@@ -61,4 +65,33 @@ public class CiApplication extends Ci {
 
     @Column(length = 128)
     private String department;
+
+    // ── Deployment identity (V15 + V16) — phục vụ Inventory Discovery match ──
+    // (host, port, install_path, container_name) định danh instance này trong CMDB.
+    // container_name chỉ set với Docker container — non-Docker app để null.
+    // Match strict 4-key khi container_name có, 3-key cho non-Docker app.
+    @Column(length = 255)
+    private String host;
+
+    @Column(name = "port")
+    private Integer port;
+
+    @Column(name = "install_path", length = 1024)
+    private String installPath;
+
+    @Column(name = "container_name", length = 255)
+    private String containerName;
+
+    // ── Health check config (V17) — Application Agent dùng để chọn profile probe ──
+    // Profile: GENERIC_HTTP (default) | SPRING_BOOT_ACTUATOR | NODE_HEALTH_JSON |
+    //          NGINX_STATUS | WEB_PAGE_ASSERT | REST_API_MULTI | TOMCAT_MANAGER |
+    //          PROMETHEUS_METRICS.
+    @Column(name = "health_check_profile", length = 32)
+    private String healthCheckProfile;
+
+    // JSONB: profile-specific config + optional "extras" array cho cross-cutting check
+    // (vd DNS_RESOLVE). Pass-through tới Python agent — BE không tự parse field bên trong.
+    @Type(JsonType.class)
+    @Column(name = "health_check_config", columnDefinition = "jsonb")
+    private Map<String, Object> healthCheckConfig = new HashMap<>();
 }

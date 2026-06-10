@@ -17,6 +17,8 @@ import { useApplicationDetail, useCreateApplication, useUpdateApplication } from
 import { applicationFormSchema, type ApplicationFormValues } from "@/lib/validation/application";
 import type { ApiError } from "@/lib/auth/types";
 import type { CiApplicationBase, DiscoveredApp } from "@/types/inventory";
+import { decodePrefill } from "@/lib/prefillPayload";
+import { HealthCheckProfileSection } from "@/components/applications/HealthCheckProfileSection";
 
 const ENV = ["PROD", "STAGING", "DEV", "TEST"] as const;
 const STATUS = ["PLANNED", "PROCURED", "IN_USE", "MAINTENANCE", "RETIRED", "DISPOSED"] as const;
@@ -55,11 +57,13 @@ function isEmpty(v: unknown): boolean {
   return false;
 }
 
-/** Payload prefill được truyền qua `navigate(..., { state: { prefillApp, prefillServerLabel } })`
- *  từ trang InventoryDiscoveryPage khi user bấm "Tạo mới" trên 1 app phát hiện. */
+/** Payload prefill từ trang InventoryDiscoveryPage khi user bấm "Tạo mới" trên 1
+ *  app phát hiện. prefillHost = IP/hostname server đã scan (Sprint B: dùng cho
+ *  3-key match field host). */
 interface PrefillState {
   prefillApp?: DiscoveredApp;
   prefillServerLabel?: string;
+  prefillHost?: string;
 }
 
 export function ApplicationFormPage() {
@@ -140,22 +144,37 @@ export function ApplicationFormPage() {
         licenseExpiryDate: existing.licenseExpiryDate ?? undefined,
         department: existing.department ?? undefined,
         userCount: existing.userCount,
+        // Sprint B + V16 — deployment identity (4-key match)
+        host: existing.host ?? undefined,
+        port: existing.port,
+        installPath: existing.installPath ?? undefined,
+        containerName: existing.containerName ?? undefined,
+        // V17 — health check
+        healthCheckProfile: (existing.healthCheckProfile ?? undefined) as ApplicationFormValues["healthCheckProfile"],
+        healthCheckConfig: existing.healthCheckConfig ?? undefined,
       });
     }
   }, [existing, isEdit, reset]);
 
   // Prefill từ Discovery page — chỉ chạy 1 lần khi mount form mode create.
+  // Ưu tiên ?prefill=<b64> (mở tab mới), fallback location.state (legacy navigate cùng tab).
   useEffect(() => {
     if (isEdit || prefillApplied.current) return;
-    const state = location.state as PrefillState | null;
+
+    const sp = new URLSearchParams(location.search);
+    const encoded = sp.get("prefill");
+    const fromQuery = decodePrefill<PrefillState>(encoded);
+    const fromState = (location.state as PrefillState | null) ?? null;
+    const state = fromQuery ?? fromState;
     const app = state?.prefillApp;
     if (!app) return;
+
     prefillApplied.current = true;
-    fillFromApp(app, state?.prefillServerLabel ?? "");
-    // Xoá state để refresh không apply lại + tránh giữ lại sau khi navigate khác.
+    fillFromApp(app, state?.prefillServerLabel ?? "", state?.prefillHost);
+    // Xoá cả query param lẫn state để F5 không apply lại
     navigate(location.pathname, { replace: true, state: null });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isEdit, location.state]);
+  }, [isEdit, location.search, location.state]);
 
   const onSubmit = handleSubmit(async (values) => {
     setSubmitError(null);
@@ -178,8 +197,10 @@ export function ApplicationFormPage() {
     }
   });
 
-  /** Pre-fill form từ 1 app phát hiện. Chỉ ghi vào ô còn trống — không overwrite. */
-  function fillFromApp(app: DiscoveredApp, serverLabel: string) {
+  /** Pre-fill form từ 1 app phát hiện. Chỉ ghi vào ô còn trống — không overwrite.
+   *  Sprint B: thêm hostHint (server IP) + lấy port/install_path từ app scan để
+   *  prefill 3-key deployment identity. */
+  function fillFromApp(app: DiscoveredApp, serverLabel: string, hostHint?: string) {
     const filled = new Set(autoFilled);
     const setIfEmpty = (key: keyof ApplicationFormValues, val: unknown, opts?: { validate?: boolean }) => {
       if (val === undefined || val === null) return;
@@ -207,6 +228,13 @@ export function ApplicationFormPage() {
     const codeRaw = `APP-${app.name}-${app.service_name}`;
     const code = codeRaw.toUpperCase().replace(/[^A-Z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64);
     setIfEmpty("code", code, { validate: true });
+
+    // Sprint B + V16: prefill 4-key deployment identity từ scan.
+    // host từ server đang scan (hostHint); port + install_path + container_name từ scan output.
+    if (hostHint) setIfEmpty("host", hostHint);
+    if (app.port != null) setIfEmpty("port", app.port);
+    if (app.install_path) setIfEmpty("installPath", app.install_path);
+    if (app.container_name) setIfEmpty("containerName", app.container_name);
 
     setAutoFilled(filled);
     toast.success(t("common.updated"), app.name);
@@ -329,6 +357,48 @@ export function ApplicationFormPage() {
           </Field>
         </CardContent>
       </Card>
+
+      {/* Sprint B + V16 — Deployment identity: 4-key match
+          (Host + Port + Install path + Container name) phục vụ /inventory/discovery
+          so khớp instance đã có trong CMDB. Container name chỉ set với Docker app. */}
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("applications.deployment.title")}</CardTitle>
+          <p className="text-xs text-slate-500 mt-1">{t("applications.deployment.hint")}</p>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Field label={t("applications.deployment.host_label")} error={errors.host} highlighted={autoFilled.has("host")}>
+            <Input placeholder={t("applications.deployment.host_placeholder")} {...registerH("host")} />
+          </Field>
+          <Field label={t("applications.deployment.port_label")} error={errors.port} highlighted={autoFilled.has("port")}>
+            <Input
+              type="number"
+              min={1}
+              max={65535}
+              placeholder={t("applications.deployment.port_placeholder")}
+              {...registerH("port", { valueAsNumber: true })}
+            />
+          </Field>
+          <Field
+            label={t("applications.deployment.container_name_label")}
+            error={errors.containerName}
+            highlighted={autoFilled.has("containerName")}
+          >
+            <Input placeholder={t("applications.deployment.container_name_placeholder")} {...registerH("containerName")} />
+          </Field>
+          <Field
+            label={t("applications.deployment.install_path_label")}
+            className="md:col-span-3"
+            error={errors.installPath}
+            highlighted={autoFilled.has("installPath")}
+          >
+            <Input placeholder={t("applications.deployment.install_path_placeholder")} {...registerH("installPath")} />
+          </Field>
+        </CardContent>
+      </Card>
+
+      {/* V17 — Health check profile (Application Agent probe) */}
+      <HealthCheckProfileSection control={control} />
     </form>
   );
 }
@@ -343,6 +413,7 @@ function Field({
   error?: FieldError;
   highlighted?: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <div className={`space-y-1 ${className ?? ""}`}>
       <Label className="flex items-center gap-2">
@@ -353,9 +424,9 @@ function Field({
         {highlighted && (
           <span
             className="inline-flex items-center gap-1 rounded-md bg-emerald-500 px-2 py-0.5 text-xs font-semibold text-white shadow-sm"
-            title="Trường này vừa được tự động lấy từ server"
+            title={t("inventory_discovery.auto_filled_from_server")}
           >
-            ⚡ Tự động
+            {t("inventory_discovery.auto_filled_badge")}
           </span>
         )}
       </Label>

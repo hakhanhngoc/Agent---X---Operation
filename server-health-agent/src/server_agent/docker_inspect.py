@@ -87,7 +87,8 @@ class DockerPortBinding(BaseModel):
 
 class DockerMount(BaseModel):
     type: str | None = None                     # bind / volume / tmpfs
-    source: str | None = None
+    name: str | None = None                     # volume name (chỉ có với type="volume")
+    source: str | None = None                   # với type=volume: mountpoint (vd /var/lib/docker/volumes/<name>/_data); với type=bind: host path
     destination: str | None = None
     mode: str | None = None
     rw: bool | None = None
@@ -349,6 +350,7 @@ async def _gather_container(
     for m in (ins.get("Mounts") or []):
         mounts.append(DockerMount(
             type=m.get("Type"),
+            name=m.get("Name"),
             source=m.get("Source"),
             destination=m.get("Destination"),
             mode=m.get("Mode"),

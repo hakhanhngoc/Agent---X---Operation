@@ -115,28 +115,28 @@ export function ContractFormPage() {
           <Field label="Vendor" required error={errors.vendor}>
             <Input {...register("vendor")} />
           </Field>
-          <Field label="Tiêu đề" required error={errors.title} className="col-span-2">
+          <Field label={t("contracts.field_title")} required error={errors.title} className="col-span-2">
             <Input {...register("title")} />
           </Field>
-          <Field label="Loại" required error={errors.contractType}>
+          <Field label={t("contracts.field_type")} required error={errors.contractType}>
             <SelectInput {...register("contractType")} options={CONTRACT_TYPE_OPTIONS as unknown as readonly string[]} />
           </Field>
-          <Field label="Trạng thái" error={errors.status}>
+          <Field label={t("common.field.status")} error={errors.status}>
             <SelectInput {...register("status")} options={CONTRACT_STATUS_OPTIONS as unknown as readonly string[]} />
           </Field>
-          <Field label="Bắt đầu" required error={errors.startDate}>
+          <Field label={t("contracts.start_date")} required error={errors.startDate}>
             <Input type="date" {...register("startDate")} />
           </Field>
-          <Field label="Kết thúc" required error={errors.endDate}>
+          <Field label={t("contracts.end_date")} required error={errors.endDate}>
             <Input type="date" {...register("endDate")} />
           </Field>
-          <Field label="Số hợp đồng (vendor)" error={errors.contractNo}>
+          <Field label={t("contracts.contract_no_label")} error={errors.contractNo}>
             <Input {...register("contractNo")} />
           </Field>
           <Field label="Vendor contact" error={errors.vendorContact}>
             <Input {...register("vendorContact")} />
           </Field>
-          <Field label="Giá trị" error={errors.value}>
+          <Field label={t("contracts.value")} error={errors.value}>
             <Input type="number" step="0.01" {...register("value", { valueAsNumber: true })} />
           </Field>
           <Field label="Currency" error={errors.currency}>
@@ -176,7 +176,7 @@ export function ContractFormPage() {
         </div>
 
         {Object.keys(errors).length > 0 && (
-          <Alert variant="destructive">Vui lòng kiểm tra các trường còn lỗi phía trên.</Alert>
+          <Alert variant="destructive">{t("contracts.form_errors_hint")}</Alert>
         )}
 
         <div className="flex justify-end gap-2">
